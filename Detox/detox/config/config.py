@@ -48,17 +48,33 @@ class BaseConfig:
                                  default=0.3, )
         self.parser.add_argument("--max_steps", type=int, help="training will happen for 'max_steps' steps",
                                  default=500, )
+
+        self.parser.add_argument("--input",
+
+                            default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/input.jsonl",
+                            # type=argparse.FileType("rb"), required=True,
+                                 help="Initial texts before style transfer", )
+        # self.parser.add_argument("--output",
         #
-        # self.parser.add_argument("--input",
-        #
-        #                     default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/input.jsonl",
-        #                     type=argparse.FileType("rb"), required=True, help="Initial texts before style transfer", )
-        # self.parser.add_argument("-g", "--golden", type=argparse.FileType("rb"), required=False,
-        #     help="Ground truth texts after style transfer", )
-        # self.parser.add_argument("-o", "--output", type=argparse.FileType("w", encoding="UTF-8"), default=sys.stdout,
+        #                     default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/final_output.jsonl",
+        #                     # type=argparse.FileType("rb"), required=True,
+        #                          help="Initial texts before style transfer", )
+        self.parser.add_argument(
+            "-o",
+            "--output",
+            type=argparse.FileType("w", encoding="UTF-8"),
+            default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/final_output.jsonl",
+            help="Path where to write the evaluation results",
+        )
+        self.parser.add_argument( "--reference",default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/reference.jsonl",
+                                  # type=argparse.FileType("rb"), required=False,
+            help="Ground truth texts after style transfer", )
+        # self.parser.add_argument("--output", type=argparse.FileType("w", encoding="UTF-8"), default=sys.stdout,
         #     help="Path where to write the evaluation results", )
-        # self.parser.add_argument("--no-cuda", action="store_true", default=False, help="Disable use of CUDA")
-        # self.parser.add_argument("--prediction", type=argparse.FileType("rb"), help="Your model predictions")
+        self.parser.add_argument("--no-cuda", action="store_true", default=False, help="Disable use of CUDA")
+        self.parser.add_argument("--prediction", default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/prediction.jsonl",
+                                 # type=argparse.FileType("rb"),
+                                 help="Your model predictions")
 
         self.parser.add_argument("--language", required=False, type=str, default=None,
             help="Specify language. Should be one of "
