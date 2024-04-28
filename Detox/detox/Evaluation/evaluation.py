@@ -3,6 +3,8 @@
 __credits__ = ["David Dale", "Daniil Moskovskiy", "Dmitry Ustalov", "Elisei Stakovskii"]
 
 import argparse
+import json
+import os
 from functools import partial
 from typing import Optional, Type, Tuple, Dict, Callable, List, Union
 
@@ -17,6 +19,7 @@ from tqdm.auto import trange
 from transformers import (AutoModelForSequenceClassification, AutoTokenizer, )
 
 from detox import BaseConfig
+from detox.config.config import ModelArguments
 
 
 class Evaluation:
@@ -223,10 +226,9 @@ class Evaluation:
         if model is None:
             if model_name is None:
                 raise ValueError("Either model or model_name should be provided")
-            model = model_class.from_pretrained(model_name, device_map='cuda:1')
+            model = model_class.from_pretrained(model_name, device_map='cuda')
 
-            if torch.cuda.is_available() and use_cuda:
-                model.cuda(1)
+            # if torch.cuda.is_available() and use_cuda:  #     model.cuda()
         if tokenizer is None:
             if model_name is None:
                 raise ValueError("Either tokenizer or model_name should be provided")
