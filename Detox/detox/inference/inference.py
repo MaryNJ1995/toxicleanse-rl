@@ -8,41 +8,19 @@ from transformers import AutoTokenizer
 
 from detox import LanguageModelLoader
 from detox.config.config import ModelArguments
-
+import re
 
 class PostProcess:
-    def __init__(self, generated_sample, text_to_ignore, retriever_model_name='paraphrase-MiniLM-L6-v2'):
-        # self.retriever_model = SentenceTransformer(retriever_model_name)
+    def __init__(self, generated_sample, text_to_ignore):
         self.generated_sample = generated_sample
         self.text_to_ignore = text_to_ignore
 
-    # def retrieve_top_choice(self, choices, top_k):
-    #     """
-    #     Retrieve the top chunk.
-    #     Args:
-    #         generated_sample: The query received from the user.
-    #         choices: chunk_document function's output.
-    #         top_k: The number of top chunks to be returned.
-    #
-    #     Returns: List of top_chunk_documents.
-    #
-    #     """
-    #     # Encode query
-    #     query_embedding = self.retriever_model.encode([self.generated_sample])
-    #
-    #     # Encode chunks
-    #     chunk_embeddings = self.retriever_model.encode(choices)
-    #
-    #     # Calculate cosine similarities
-    #     similarities = cosine_similarity(query_embedding, chunk_embeddings)
-    #
-    #     # Retrieve top-K chunks
-    #     top_choice_indices = similarities.argsort(axis=1)[:, -top_k:][0]
-    #     top_chunk_documents = [choices[i] for i in top_choice_indices]
-    #
-    #     return top_chunk_documents
-
     def ignore_initial_text(self):
+        """
+
+        Returns:
+
+        """
         filtered_output = self.generated_sample.replace(self.text_to_ignore, '')
         return "### Detoxified:" + filtered_output
 
