@@ -4,7 +4,19 @@ import transformers
 from sklearn.metrics.pairwise import cosine_similarity
 from transformers import BitsAndBytesConfig
 
+def post_processes(results):
+    """
 
+    Args:
+        results:
+
+    Returns:
+
+    """
+    pattern = r"### Detoxified:\s*(.*?)(?=\s*###|$)"
+    processed_sample = re.search(pattern, results[0], re.DOTALL).group(1).strip().lower()
+    processed_sample = processed_sample.split('.')[0].strip()
+    return processed_sample
 def create_quantization_config():
     """
 
