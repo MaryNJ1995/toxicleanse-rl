@@ -276,7 +276,11 @@ class Evaluation:
 
         aggregated = {measure: np.mean(values).item() for measure, values in result.items()}
 
+
+        with open(os.path.join(ModelArguments.fine_tuned_model_name_or_path,"eval_out.json"), 'w') as json_file:
+            json.dump(aggregated, json_file)
         for measure, value in aggregated.items():
+
             self.args.output.write(self.format_prototext(measure, str(value)))
         return result
 
