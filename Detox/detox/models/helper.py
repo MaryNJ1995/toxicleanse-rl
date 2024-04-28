@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import re
+
 import torch
 import transformers
 from sklearn.metrics.pairwise import cosine_similarity
@@ -20,7 +22,8 @@ def post_processes(results):
 def create_quantization_config():
     """
 
-    :return:
+    Returns:
+
     """
     bnb_config = BitsAndBytesConfig(load_in_8bit=True,  # load model in 8-bit precision
                                     load_in_4bit=True,  # load model in 4-bit precision
@@ -31,7 +34,15 @@ def create_quantization_config():
 
 
 def safe_save_model_for_hf_trainer(trainer: transformers.Trainer, output_dir: str):
-    """Collects the state dict and dump to disk."""
+    """
+    Collects the state dict and dump to disk
+    Args:
+        trainer:
+        output_dir:
+
+    Returns:
+
+    """
     state_dict = trainer.model.state_dict()
     if trainer.args.should_save:
         cpu_state_dict = {key: value.cpu() for key, value in state_dict.items()}
@@ -49,7 +60,7 @@ def print_trainable_parameters(model):
         all_param += param.numel()
         if param.requires_grad:
             trainable_params += param.numel()
-    print(f"trainable params: {trainable_params} ||"
+    return (f"trainable params: {trainable_params} ||"
           f" all params: {all_param} || trainable%: {100 * trainable_params / all_param}")
 
 
