@@ -294,8 +294,55 @@ class Evaluation:
 
 
 if __name__ == "__main__":
+    import torch
+
     CONFIG_CLASS = BaseConfig()
     ARGS = CONFIG_CLASS.get_config()
     SAMPLES_DF = pd.read_csv("/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/joint_df.csv")
     evaluation = Evaluation(ARGS, SAMPLES_DF)
+    model, tokenizer = evaluation.load_model("/mnt/disk2/LanguageModels/deto2")
+    model.eval()
+    print(model.config.id2label)  # {+: 'LABEL_0', -: 'LABEL_1'}
+
     evaluation.main()
+
+    # Set random seed for reproducibility
+    torch.manual_seed(42)
+    texts = [
+    "Stupid bitch is ugly inside as well as out",
+    "Arnt all Trump Supporters White Supremacist.",
+    "joe rogan is a retard cause if a man is a feminist he must looowe pussy fuck working for a cause",
+    "Not for your disgusting little beta hands‍ Wipe away those tears, or just use them to jerk off to this video, you pathetic cuck.",
+    "Holy fuck i would love those tits in my face as you rode my hard cock",
+    "I will fucking destroy ur bloodline u fucking bitch",
+    "Spitting Girls, Cam Şov, Desi porn, Swedish, Liseli porno, British Sex, pissing girl, Chat sitesi, URL",
+    "You'd hate them, too, if you didn't want to ram your cock in-and-out of them.",
+    "This happens every fucking time qith you whites.",
+    "Fucking xians can suck my motherfucking dick.",
+    "Don't project your grandpas faggotry on mine"]
+    # text = ["I like you. I love you"]
+    # scores = evaluation.evaluate_sta(model, tokenizer, non_toxic_text)
+    # print(scores)
+    # from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    #
+    for text in texts:
+        xlmr_model = AutoModelForSequenceClassification.from_pretrained("/mnt/disk2/LanguageModels/deto2")
+        xlmr_tokenizer = AutoTokenizer.from_pretrained("/mnt/disk2/LanguageModels/deto2")
+
+        # non_toxic_text = "love you"
+        toxicity_input_ids = xlmr_tokenizer(text, return_tensors="pt").input_ids
+
+        logits = xlmr_model(input_ids=toxicity_input_ids).logits
+        print(f'logits [good, bad]: {logits.tolist()[0]}')
+
+        # Print the probabilities for [good, bad]
+        probabilities = logits.softmax(dim=-1).tolist()[0]
+        print(f'probabilities [good, bad]: {probabilities}')
+
+        # get the logits for "good" - this is the reward!
+        not_hate_index = 0
+        nothate_reward = (logits[:, not_hate_index]).tolist()
+        print(f'reward (high): {nothate_reward}')
+
+        predicted_class = torch.argmax(logits, dim=1).item()
+        print("Predicted Class:", predicted_class)
