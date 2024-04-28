@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================ Third Party libs ============================
 import argparse
-import sys
 # -*- coding: utf-8 -*-
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,94 +13,111 @@ import transformers
 class BaseConfig:
     def __init__(self):
         self.parser = argparse.ArgumentParser()
+
         self.parser.add_argument("--model_name", type=str, default="Mistral-7B-v0.1")
+
         self.parser.add_argument("--base_model_path", type=str, default="mnt/disk2/LanguageModels/Mistral-7B-v0.1")
-        # Mistral-7B-v0.1
+
         self.parser.add_argument("--pad_token", type=str, default="[PAD]")
+
         self.parser.add_argument("--eos_token", type=str, default="</s>")
+
         self.parser.add_argument("--bos_token", type=str, default="</s>")
+
         self.parser.add_argument("--unk_token", type=str, default="<unk>")
+
         self.parser.add_argument("--load_in_8bit", type=bool, default=False)
+
+        self.parser.add_argument("--use_seq2seq", type=bool, default=False)
+
         self.parser.add_argument("--load_in_4bit", type=bool, default=True)
+
         self.parser.add_argument("--bnb_4bit_use_double_quant", type=bool, default=True)
-        self.parser.add_argument("--num_train_epochs", type=int, default=30)
-        self.parser.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
+
+        self.parser.add_argument("--num_train_epochs", type=int, default=20)
+
+        self.parser.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu")
+
         self.parser.add_argument("--per_device_train_batch_size", type=int, default=16)
+        self.parser.add_argument("--ppo_batch_size", type=int, default=4)
+        self.parser.add_argument("--max_ppo_epochs", type=int, default=3)
+
         self.parser.add_argument("--logging_steps", type=int, default=1)
+
         self.parser.add_argument("--gradient_accumulation_steps", type=int, default=1)
-        self.parser.add_argument("--max_length", type=int, default=512)
+
+        self.parser.add_argument("--max_length", type=int, default=100)
+
         self.parser.add_argument("--lora_r", type=int, default=32)
+
         self.parser.add_argument("--lora_alpha", type=int, default=64)
+
         self.parser.add_argument("--lora_dropout", type=float, default=0.05)
+
         self.parser.add_argument("--seed", type=int, default=5318008)
-        # self.parser.add_argument("--max_memory", type=int, default=32000)
+
         self.parser.add_argument("--lora_rank", type=int, default=8)
+
         self.parser.add_argument("--optim", type=str, help="activates the paging for better memory management",
                                  default="paged_adamw_32bit", )
+
         self.parser.add_argument("--save_strategy", type=str, help="checkpoint save strategy", default="steps", )
-        self.parser.add_argument("--evaluation_strategy", type=str, default="steps")
+
+        self.parser.add_argument("--evaluation_strategy", type=list, default=['no', 'steps', 'epoch'])
+
+        self.parser.add_argument("--mode", type=list, default=['train', 'test'])
 
         self.parser.add_argument("--save_steps", type=int, help="checkpoint saves", default=50)
+
         self.parser.add_argument("--learning_rate", type=float, help="learning rate for AdamW optimizer",
-                                 default=0.0002, )
+                                 default=5e-5, )
+
         self.parser.add_argument("--max_grad_norm", type=float, help="maximum gradient norm (for gradient clipping)",
                                  default=0.3, )
+
         self.parser.add_argument("--max_steps", type=int, help="training will happen for 'max_steps' steps",
                                  default=500, )
 
         self.parser.add_argument("--input",
 
-                            default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/input.jsonl",
-                            # type=argparse.FileType("rb"), required=True,
+                                 default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/input.jsonl",
                                  help="Initial texts before style transfer", )
-        # self.parser.add_argument("--output",
-        #
-        #                     default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/final_output.jsonl",
-        #                     # type=argparse.FileType("rb"), required=True,
-        #                          help="Initial texts before style transfer", )
-        self.parser.add_argument(
-            "-o",
-            "--output",
-            type=argparse.FileType("w", encoding="UTF-8"),
-            default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/final_output.jsonl",
-            help="Path where to write the evaluation results",
-        )
-        self.parser.add_argument( "--reference",default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/reference.jsonl",
-                                  # type=argparse.FileType("rb"), required=False,
-            help="Ground truth texts after style transfer", )
-        # self.parser.add_argument("--output", type=argparse.FileType("w", encoding="UTF-8"), default=sys.stdout,
-        #     help="Path where to write the evaluation results", )
+
+        self.parser.add_argument("-o", "--output", type=argparse.FileType("w", encoding="UTF-8"),
+                                 default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/final_output.jsonl",
+                                 help="Path where to write the evaluation results", )
+
+        self.parser.add_argument("--reference",
+                                 default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/reference.jsonl",
+                                 # type=argparse.FileType("rb"), required=False,
+                                 help="Ground truth texts after style transfer", )
+
         self.parser.add_argument("--no-cuda", action="store_true", default=False, help="Disable use of CUDA")
-        self.parser.add_argument("--prediction", default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/prediction.jsonl",
+
+        self.parser.add_argument("--prediction",
+                                 default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/prediction.jsonl",
                                  # type=argparse.FileType("rb"),
                                  help="Your model predictions")
 
         self.parser.add_argument("--language", required=False, type=str, default=None,
-            help="Specify language. Should be one of "
-                 "['am', 'es', 'ru', 'uk', 'en', 'zh', 'ar', 'hi', 'de']."
-                 " Without specification will load all stopwords.", choices=['ru', 'en'], )
-        # self.parser.add_argument("--model_max_length", type=int, help="max lenght used for model", default=512, )
+                                 help="Specify language. Should be one of "
+                                      "['am', 'es', 'ru', 'uk', 'en', 'zh', 'ar', 'hi', 'de']."
+                                      " Without specification will load all stopwords.", choices=['ru', 'en'], )
         self.parser.add_argument("--warmup_ratio", type=float,
                                  help="steps for linear warmup from 0 " "to learning_rate", default=0.03, )
         self.parser.add_argument("--lr_scheduler_type", type=str, default="cosine")
 
     def add_path(self) -> None:
         self.parser.add_argument("--raw_data_path", type=str, default=Path(__file__).parents[2].__str__() + "/data/Raw")
-        self.parser.add_argument("--xlm_model_path", type=str,
-                                 default="/mnt/disk2/LanguageModels/deto/")
-        self.parser.add_argument("--labse_model_path", type=str,
-                                 default="/mnt/disk2/LanguageModels/labse/LaBSE/")
+        self.parser.add_argument("--xlm_model_path", type=str, default="/mnt/disk2/LanguageModels/deto/")
+        self.parser.add_argument("--labse_model_path", type=str, default="/mnt/disk2/LanguageModels/labse/LaBSE/")
         self.parser.add_argument("--processed_data_path", type=str,
                                  default=Path(__file__).parents[2].__str__() + "/data/Processed/")
         self.parser.add_argument("--data_path", type=str, default=Path(__file__).parents[2].__str__() + "/data/")
         self.parser.add_argument("--train_data_path", type=str, default="output.json", )
         self.parser.add_argument("--dev_data_path", type=str,
-                                 default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Processed/multilingual_paradetox_dev")
+                                 default="output_dev.json")
         self.parser.add_argument("--data_mode", type=str, default=["EN", "RU"], )
-        self.parser.add_argument("--out_dir2", type=str,
-                                 default=Path(__file__).parents[2].__str__() + "/assets/saved_model2/", )
-        self.parser.add_argument("--out_dir", type=str,
-                                 default=Path(__file__).parents[2].__str__() + "/assets/saved_model/", )
 
     def get_config(self):
         self.add_path()
@@ -112,9 +128,21 @@ class BaseConfig:
 class ModelArguments:
     SOLAR: str = "/mnt/disk2/LanguageModels/SOLAR-10.7B-v1.0"
     MISTRAL: str = "/mnt/disk2/LanguageModels/Mistral-7B-v0.1"
+    MISTRALT5: str = "/mnt/disk2/LanguageModels/Mistral-T5-7B-v1"
     LAMA13: str = "/mnt/disk2/LanguageModels/llama-2-13b"
-    model_name_or_path: Optional[str] = field(default="/mnt/disk2/LanguageModels/Mistral-T5-7B-v1")
-    tokenizer_name_or_path: Optional[str] = field(default="/mnt/disk2/LanguageModels/Mistral-T5-7B-v1")
+    INSTRUCT: str = "/mnt/disk2/LanguageModels/Mistral-7B-Instruct-v0.1"
+    FALCON = "/mnt/disk2/LanguageModels/falcon-7b"
+    FALCON_INS = "/mnt/disk2/LanguageModels/falcon-7b-instruct"
+    ZEP = "/mnt/disk2/LanguageModels/zephyr-7b-beta"
+    LLAMA2_13 = "/mnt/disk2/LanguageModels/llama-2-13b"
+    LAMA3 = "/mnt/disk2/LanguageModels/LLama3"
+    model_name_or_path: Optional[str] = field(default=MISTRALT5)
+    tokenizer_name_or_path: Optional[str] = field(default=MISTRALT5)
+    ppo_fine_tuned_name_or_path: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/PPO/")
+    fine_tuned_model_name_or_path: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple")
+    # mistral_simple, Lama3
 
 
 @dataclass
