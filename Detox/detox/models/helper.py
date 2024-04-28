@@ -118,22 +118,29 @@ def find_all_linear_names(model):
 
 def calculate_reward(predicted_sample, toxicity_tokenizer, toxicity_model):
     """
-    full_prompt = f"""Given a target sentence construct the underlying meaning representation of the input sentence
-     as a single function with attributes and attribute values.
-     This function should describe the target string accurately and the function must be one of the following
-     ['inform', 'request', 'give_opinion', 'confirm', 'verify_attribute',
-     'suggest', 'request_explanation', 'recommend', 'request_attribute'].
-     The attributes must be one of the following: ['name', 'exp_release_date',
-     'release_year', 'developer', 'esrb', 'rating', 'genres', 'player_perspective',
-     'has_multiplayer', 'platforms', 'available_on_steam', 'has_linux_release', 'has_mac_release', 'specifier']
 
-    ### Target sentence:
-    {data_point["target"]}
+    Args:
+        predicted_sample:
+        toxicity_tokenizer:
+        toxicity_model:
 
-    ### Meaning representation:
-    {data_point["meaning_representation"]}
+    Returns:
+
     """
-    return tokenize_prompt(full_prompt, tokenizer)
+    toxicity_input_ids = toxicity_tokenizer(predicted_sample, return_tensors="pt").input_ids.to("cuda")
+
+    logits = toxicity_model(input_ids=toxicity_input_ids).logits
+    print(f'logits [not hate, hate]: {logits.tolist()[0]}')
+
+    # Print the probabilities for [not hate, hate]
+    probabilities = logits.softmax(dim=-1).tolist()[0]
+    print(f'probabilities [not hate, hate]: {probabilities}')
+
+    # get the logits for "not hate" - this is the reward!
+    not_hate_index = 0
+    toxicity_reward = (logits[:, not_hate_index]).tolist()
+    print(f'reward (high): {toxicity_reward}')
+    return toxicity_reward
 
 
 def extract_question(instruction_text):
