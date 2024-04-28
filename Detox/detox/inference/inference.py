@@ -34,61 +34,54 @@ class PostProcess:
         :return:
         """
         pattern = r'### Detoxified:(.*?)### End'
-        extracted_templates = regex.findall(pattern, filtered_text, flags=regex.DOTALL)
-
-        if not extracted_templates:
+        matched = regex.search(pattern, filtered_text, flags=regex.DOTALL)
+        if not matched:
             print("The list is empty")
         else:
-            extracted_templates = " ".join(extracted_templates)
-            cleaned_text = extracted_templates.replace('### Detoxified:', '').replace('### End', '').strip()
-            return cleaned_text
+            matched_text = matched.group(1).strip()
+            return matched_text
+            # extracted_templates = " ".join(extracted_templates)
+            # cleaned_text = extracted_templates.replace('### Detoxified:', '').replace('### End', '').strip()
+            # return cleaned_text
+    def raw_extract(self, to_be_filtered):
+        """
+
+        Args:
+            to_be_filtered:
+
+        Returns:
+
+        """
+        detoxified_sentence = regex.search(r'### Detoxified:\s*(.*?)(?=\n)', to_be_filtered).group(1)
+
+        return detoxified_sentence#.strip()
+
 
     def final_process(self):
+        """
+
+        Returns:
+
+        """
         filtered_text = self.ignore_initial_text()
+        # extracted = self.raw_extract(filtered_text)
         extracted = self.extract_response_from_output(filtered_text)
         return extracted
 
 
-# def calculate_similarity(self, choices):
-#     # Extract response from generated output
-#     filtered_text = self.ignore_initial_text()
-#
-#     generated_response = self.extract_response_from_output(filtered_text)
-#     print("Extracted answer from generated sample is:", generated_response)
-#     #
-#     # if not generated_response:
-#     #     return "No response extracted from the generated output."
-#
-#     # Check for exact match
-#     if generated_response in choices:
-#         return generated_response  # Return the exact match
-#     else:
-#         model = SentenceTransformer('paraphrase-MiniLM-L6-v2')
-#         # Encode the generated response
-#         print("......................................")
-#         generated_embedding = model.encode(generated_response, convert_to_tensor=True)
-#
-#         # Encode the choices
-#         choices_embeddings = model.encode(choices, convert_to_tensor=True)
-#
-#         # Calculate cosine similarities
-#         similarities = util.pytorch_cos_sim(generated_embedding, choices_embeddings)[0]
-#
-#         # Find the index of the most similar choice
-#         similar_index = similarities.argmax().item()
-#
-#         return choices[similar_index]
+class Predictor:
+    def __init__(self, args, instructed_data, main_data):
+        """
 
-# def extract_choice_lists(self):
-#     print("$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$4")
-#     print(self.generated_sample)
-#     print()
-#     pattern = re.compile(r'### Detoxified:\s*(\[.*?\])', re.DOTALL)
-#     matches = pattern.search(self.generated_sample)
-
-# if matches:
-#     choice_list_str = matches.group(1)
-#     return eval(choice_list_str)
+        Args:
+            args:
+            instructed_data:
+            main_data:
+        """
+        self.args = args
+        self.instructed_data = instructed_data
+        self.main_data = main_data
+        pass
 
 # else:
 #     raise "!!!!!!!!!!!!!!!!!No match found in the generated output {}!!!!!!!!!!!!!!!!!!!!!!!!\n"
