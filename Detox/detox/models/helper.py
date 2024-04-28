@@ -62,21 +62,27 @@ def print_trainable_parameters(model):
             trainable_params += param.numel()
     return (f"trainable params: {trainable_params} ||"
           f" all params: {all_param} || trainable%: {100 * trainable_params / all_param}")
-
-
-def tokenize_fn(tokenizer, example):
-    context_length = tokenizer.model_max_length
-    outputs = tokenizer(tokenizer.eos_token.join(example["text"]), truncation=False, return_tensors="pt",
-                        pad_to_multiple_of=context_length, padding=True, )
-    return {"input_ids": outputs["input_ids"].view(-1, context_length)}
-
-
-def tokenize_prompt(prompt, tokenizer):
+def get_max_length(model):
     """
 
-    :param prompt:
-    :param tokenizer:
-    :return:
+    Args:
+        model:
+
+    Returns:
+
+    """
+    conf = model.config
+    max_length = None
+    for length_setting in ["n_positions", "max_position_embeddings", "seq_length"]:
+        max_length = getattr(model.config, length_setting, None)
+        if max_length:
+            print(f"Found max lenth: {max_length}")
+            break
+    if not max_length:
+        max_length = 1024
+        print(f"Using default max length: {max_length}")
+    return max_length
+def find_all_linear_names(model):
     """
     result = tokenizer(prompt, truncation=True, max_length=512, padding="max_length", )
     result["labels"] = result["input_ids"].copy()
