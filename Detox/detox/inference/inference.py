@@ -83,62 +83,57 @@ class Predictor:
         self.main_data = main_data
         pass
 
-# else:
-#     raise "!!!!!!!!!!!!!!!!!No match found in the generated output {}!!!!!!!!!!!!!!!!!!!!!!!!\n"
+    def predict(self):
+        """
 
-# def process_generated_output(self):
-#     choice_list = self.extract_choice_lists()
-#     if not choice_list:
-#         raise "!!!!!!!!!!!!!!!!! No choice list found in the generated output.!!!!!!!!!!!!!!!!!!!!!!\n"
-#
-#     similar_choice = self.calculate_similarity(choice_list)
-#     # if not similar_choice:
-#     #     return None
-#     # else:
-#     # if not choice_list.index(similar_choice):
-#     #     similar_index = 2
-#     #     print("122121212112")
-#     # else:
-#     similar_index = choice_list.index(similar_choice)
-#     return similar_choice, similar_index
+        Returns:
 
+        """
+        lm_loader = LanguageModelLoader(ModelArguments.model_name_or_path, self.args.mode[1], self.args,
+                                        self.instructed_data, self.instructed_data)
+        # --------------------------------------------- Run model -----------------------------------------------
+        lm_loader.create_bnb_config()
+        base_model, _ = lm_loader.setup_model()
+        tokenizer = AutoTokenizer.from_pretrained(ModelArguments.fine_tuned_model_name_or_path, add_bos_token=True, trust_remote_code=True)
+        tokenizer.pad_token = tokenizer.eos_token
+        tokenizer.pad_token_id = tokenizer.eos_token_id
 
-def inference(mode, args, instructed_data, main_data):
-    LM_LOADER = LanguageModelLoader(ModelArguments.model_name_or_path, mode, args, instructed_data, instructed_data)
-    # --------------------------------------------- Run model -----------------------------------------------
-    LM_LOADER.create_bnb_config()
-    BASE_MODEL, TOKENIZER1 = LM_LOADER.setup_model()
-    TOKENIZER = AutoTokenizer.from_pretrained("/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/saved_model",
-                                              add_bos_token=True, trust_remote_code=True)
-    TOKENIZER.pad_token = TOKENIZER.eos_token
-    TOKENIZER.pad_token_id = TOKENIZER.eos_token_id
+        peft_model = PeftModel.from_pretrained(base_model,ModelArguments.fine_tuned_model_name_or_path)
+        peft_model.eval()
+        final_list = list()
 
-    PEFT_MODEL = PeftModel.from_pretrained(BASE_MODEL,
-                                           "/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/saved_model")
-    # "/mnt/disk2/maryam.najafi/Project_LLMFineTune/testak/assets/saved_model2/")
-    PEFT_MODEL.eval()
-    FINAL_LIST, INPUT_LIST, PREDICTION_LIST, REFERENCE_LIST = list(), list(), list(), list()
-    config = dict(temperature=0.2, top_k=40, top_p=0.95, do_sample=True, num_beams=1, repetition_penalty=1.2,
-                  max_new_tokens=150)
-
-    for sample, smpl in tqdm(zip(instructed_data, main_data)):
-        token_sample = TOKENIZER(sample["instruction"], return_tensors="pt", max_length=100).to("cuda:0")
-        MODEL_OUTPUT = PEFT_MODEL.generate(**token_sample, **config, pad_token_id=TOKENIZER.eos_token_id,
-                                           max_length=100)
-        with (torch.no_grad()):
-            results = [TOKENIZER.decode(gen, skip_special_tokens=True) for gen in MODEL_OUTPUT]
-            print("**" * 100)
-            print("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaall samples", results)
-            print("**" * 100)
-            POSTPROCESSOR = PostProcess(results[0], sample["instruction"])
-            FINAL_SAMPLE = POSTPROCESSOR.final_process()
-            FINAL_SAMPLE = FINAL_SAMPLE.split(" ")[0]
-            print("The main sample is:", smpl)
-            print("Most Similar Choice to the given generated:", FINAL_SAMPLE)
-            FINAL_LIST.append([sample, FINAL_SAMPLE])
-            INPUT_LIST.append({"text": smpl["en_toxic_comment"]})
-            REFERENCE_LIST.append({"text": smpl["en_neutral_comment"]})
-            PREDICTION_LIST.append({"text": FINAL_SAMPLE})
+        for sample, smpl in tqdm(zip(self.instructed_data, self.main_data)):
+            config = {
+                # "temperature": 0.01,  # Set temperature to 0 to ensure deterministic output
+                # "top_k": 0,  # Set top_k to 0 to force the model to choose the most likely token
+                "max_new_tokens": len(tokenizer.encode(sample["instruction"])) + len(tokenizer.encode(smpl['toxic_sentence'])),
+                # Set max_length to ensure the output has the same length as input
+                "repetition_penalty" : 1
+            }
+            token_sample = tokenizer(sample["instruction"], return_tensors="pt", max_length=self.args.max_length,
+                                     truncation=True).to("cuda:0")
+            model_output = peft_model.generate(**token_sample, **config, pad_token_id=tokenizer.eos_token_id)
+            with (torch.no_grad()):
+                #
+                results = [tokenizer.decode(gen, skip_special_tokens=True) for gen in model_output]
+                print("**" * 100)
+                print("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaall samples", results[0])
+                print("**" * 100)
+                # processed_sample = results[0].replace("Detoxify the following toxic sample and try generate as same length sa given toxic sample.", "")
+                # processed_sample =processed_sample.replace("### Detoxified:", "")
+                print(sample["instruction"])
+                pattern = r"### Detoxified:\s*(.*?)(?=\s*###|$)"
+                processed_sample = re.search(pattern, results[0], re.DOTALL).group(1).strip().lower()
+                processed_sample=processed_sample.split('.')[0].strip()
+                # post_processor = PostProcess(results[0], sample["instruction"])
+                # processed_sample = post_processor.final_process()
+                # print("The main sample is:", smpl["ru_neutral_comment"])
+                # print("Most Similar Choice to the given generated:", processed_sample.split("\n")[0])
+                print("The generated sample:", processed_sample)
+                # print("The generated sample  with .split \n:", processed_sample.split("\n"[0][-1]))
+                final_list.append({"toxic_sentence": smpl["toxic_sentence"], "neutral_sentence": processed_sample})
+                # ,"reference": smpl["ru_neutral_comment"]})
+        print(final_list)
 
     print(FINAL_LIST)
 
