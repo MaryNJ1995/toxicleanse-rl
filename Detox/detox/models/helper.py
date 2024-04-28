@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 import re
 
+import bitsandbytes as bnb
 import torch
 import transformers
 from sklearn.metrics.pairwise import cosine_similarity
 from transformers import BitsAndBytesConfig
+
 
 def post_processes(results):
     """
@@ -19,6 +21,8 @@ def post_processes(results):
     processed_sample = re.search(pattern, results[0], re.DOTALL).group(1).strip().lower()
     processed_sample = processed_sample.split('.')[0].strip()
     return processed_sample
+
+
 def create_quantization_config():
     """
 
@@ -61,7 +65,9 @@ def print_trainable_parameters(model):
         if param.requires_grad:
             trainable_params += param.numel()
     return (f"trainable params: {trainable_params} ||"
-          f" all params: {all_param} || trainable%: {100 * trainable_params / all_param}")
+            f" all params: {all_param} || trainable%: {100 * trainable_params / all_param}")
+
+
 def get_max_length(model):
     """
 
@@ -82,19 +88,35 @@ def get_max_length(model):
         max_length = 1024
         print(f"Using default max length: {max_length}")
     return max_length
+
+
 def find_all_linear_names(model):
     """
-    result = tokenizer(prompt, truncation=True, max_length=512, padding="max_length", )
-    result["labels"] = result["input_ids"].copy()
-    return result
+    Find all linear module names in the given language model.
 
+    Args:
 
-def generate_and_tokenize_prompt(data_point, tokenizer):
+    Returns:
+        list: List of linear module names.
+
+    Examples:
+        model = AutoModelForCausalLM.from_pretrained("gpt2")
+        lm_loader = LanguageModelLoader("gpt2")
+        linear_module_names = lm_loader.find_all_linear_names(model)
     """
+    cls = (bnb.nn.Linear4bit)  # if args.bits == 4 else (bnb.nn.Linear8bitLt if args.bits == 8 else torch.nn.Linear)
+    lora_module_names = set()
+    for name, module in model.named_modules():
+        if isinstance(module, cls):
+            names = name.split(".")
+            lora_module_names.add(names[0] if len(names) == 1 else names[-1])
 
-    :param data_point:
-    :param tokenizer
-    :return:
+        #    if 'lm_head' in lora_module_names:  # needed for 16-bit
+        #        lora_module_names.remove('lm_head')
+        return list(lora_module_names)
+
+
+def calculate_reward(predicted_sample, toxicity_tokenizer, toxicity_model):
     """
     full_prompt = f"""Given a target sentence construct the underlying meaning representation of the input sentence
      as a single function with attributes and attribute values.
