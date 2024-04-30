@@ -115,8 +115,7 @@ class BaseConfig:
                                  default=Path(__file__).parents[2].__str__() + "/data/Processed/")
         self.parser.add_argument("--data_path", type=str, default=Path(__file__).parents[2].__str__() + "/data/")
         self.parser.add_argument("--train_data_path", type=str, default="output.json", )
-        self.parser.add_argument("--dev_data_path", type=str,
-                                 default="output_dev.json")
+        self.parser.add_argument("--dev_data_path", type=str, default="output_dev.json")
         self.parser.add_argument("--data_mode", type=str, default=["EN", "RU"], )
 
     def get_config(self):
@@ -141,7 +140,21 @@ class ModelArguments:
     ppo_fine_tuned_name_or_path: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/PPO/")
     fine_tuned_model_name_or_path: Optional[str] = field(
+
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_all")
+    en_fine_tuned_model_name_or_path: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple")
+    en_fine_tuned_model_name_or_path2: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple2")
+    zh_fine_tuned_model_name_or_path: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_zh")
+    ru_fine_tuned_model_name_or_path: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_ru")
+    ru_fine_tuned_model_name_or_path2: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_ru2")
+    without_fine_tuned_model_name_or_path: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_without")
+
     # mistral_simple, Lama3
 
 
