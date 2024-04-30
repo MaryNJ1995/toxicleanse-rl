@@ -6,117 +6,162 @@ import torch
 import transformers
 from datasets import Dataset
 
-from detox.data_loader.read_files import load_npy, jload
-
-
-def extract_human_assistant(text):
-    human_start = "### Human:"
-    assistant_start = "### Assistant:"
-
-    human_index = text.find(human_start)
-    assistant_index = text.find(assistant_start)
-
-    if human_index != -1 and assistant_index != -1:
-        human_text = text[human_index + len(human_start): assistant_index].strip()
-        assistant_text = text[assistant_index + len(assistant_start):].strip()
-
-        return {"human": human_text, "assistant": assistant_text}
-
-    return None
+from detox.data_loader.read_files import jload
 
 
 def create_instruction(sample, mode):
     Content_KEY = "### InputContent: "
     Extract_KEY = "### Detoxified: "
-    END_KEY = " ### End."
+    END_KEY = " ### End. "
+    INS_KEY = "### Instruction: "
 
-    CONTENT = f"{Content_KEY} \n {sample['en_toxic_comment']}"
+    CONTENT = f"{Content_KEY} \n {sample['toxic_sentence']}"
+    prompt = f"""
+    Detoxify the following toxic sample.
+
+    # {sample['toxic_sentence']}
+
+    ### Detoxified:
+    """
     INSTRUCTION = (
-        "You're an advanced AI model which find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible."
-        "please do not add any extra information except the paraphrase of toxic phrase and Preserve the main content."
-        "Input is toxic sentences in English, Russian and Output is detoxified version of the text in the corresponding language. "
-        "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
-        "Your answer should come after ### Detoxified: \n")
-    #     "### Instruction: As an professional multiple-choice question-answering system, your task is to meticulously select the most fitting response from the provided choice_list for the upcoming question. "
-    #     " Be cautious, as the question's context may pose a distraction. Think deeply before finalizing your choice. "
-    #     # "- Pay equal attention to both correct and incorrect options to enhance your selection skills. "
-    #     # "- Please generate tokens ONLY in English "
-    #     # "- Please do NOT generate duplicate tokens at all. "
-    #     "- Keep the answer short and concise. "
-    #     "- please be sure that your answer is in the choice_list"
-    #     "- Please generate ONE answer only after ### Response: "
-    # if few_shot_samples and mode == "train":
-    #     FEW_INS = "Consider the following samples as few shot samples: \n"
-    #     END_INS = "these sample are the few-shots and now the main question: \n"
-    #     # Add random examples
-    #     few_shot_instructions = [
-    #         f" {QUERY_KEY} \n {sample['question']} \n {CHOICE_KEY} \n {sample['choice_list']} \n {RESPONSE_KEY} \n {sample['answer']}"
-    #         for _ in range(num_shots) if (sample := random.choice(few_shot_samples))]
-    #     INSTRUCTION = "\n".join([INSTRUCTION, FEW_INS, *few_shot_instructions, END_INS])
+
+        "You’re an advanced AI model which can find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible. "
+        "Please do not add any extra information except the paraphrase of the toxic phrase and preserve the main content. "
+        "try to generate no length more tha given toxic sample. "
+        "The goal is to generate a detoxified version of the text without significantly altering the original content. Your task is to process toxic sentences in English and Russian. "
+        # "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
+        "Your answer should come after '### Detoxified: ' and add ### End. in the end of generation.")
     if not isinstance(INSTRUCTION, str):
         raise ValueError(f"prompt should be an str but got {type(INSTRUCTION)}")
 
     if mode == "train":
-        TARGET = f"{Extract_KEY} \n {sample['en_neutral_comment']}"
-        final_prompt = (" ".join([INSTRUCTION, CONTENT, TARGET, END_KEY]))
-        return {"instruction": final_prompt}
+        TARGET = f"{Extract_KEY} \n {sample['neutral_sentence']}. "
+        final_prompt = (" ".join([INS_KEY, INSTRUCTION, CONTENT, TARGET, END_KEY]))
+        # return {"query": final_prompt}
+        return {"instruction": " ".join([prompt, sample['neutral_sentence']])}
 
     elif mode == "test":
-        final_prompt = (" ".join([INSTRUCTION, CONTENT, Extract_KEY]))
-        return {"instruction": final_prompt}
+        final_prompt = (" ".join([INS_KEY, INSTRUCTION, CONTENT, Extract_KEY]))
+        # return {"query": final_prompt}
+        return {"instruction": prompt}
 
 
-def create_DPO_instruction(sample, mode):
-    QUERY_KEY = "### Input Question: "
-    CHOICE_KEY = "### ChoiceList: "
-    RESPONSE_KEY = "### Response: "
-    START_KEY = "<|im_start|>"
-    END_KEY = "<|im_end|>"
+def create_instruction2(sample, mode, use_ppo):
     Content_KEY = "### InputContent: "
     Extract_KEY = "### Detoxified: "
     END_KEY = " ### End."
 
-    CONTENT = f"{Content_KEY} \n {sample['en_toxic_comment']}"
-    INSTRUCTION = (
+    CONTENT = f"{Content_KEY} {sample['toxic_sentence']}"
+    # INSTRUCTION = (
+    #     "You're an advanced AI model which find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible."
+    #     "please do not add any extra information except the paraphrase of toxic phrase and Preserve the main content."
+    #     "Input is toxic sentences in English, Russian and Output is detoxified version of the text in the corresponding language. "
+    #     "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
+    #     "Your answer should come after ### Detoxified: \n")
+    INSTRUCTION = f"""
+    Detoxify the following toxic sample while maintaining the same length and context:
+
+    {sample["toxic_sentence"]}
+
+    ### Detoxified: 
+    """
+    if not isinstance(INSTRUCTION, str):
+        raise ValueError(f"prompt should be an str but got {type(INSTRUCTION)}")
+
+    if mode == "train":
+        TARGET = f"{Extract_KEY} {sample['neutral_sentence']}"
+        formatted_prompt = (" ".join([INSTRUCTION, sample['neutral_sentence'], END_KEY]))
+        if use_ppo:
+            return {"query": formatted_prompt}
+        else:
+            return {"instruction": formatted_prompt}
+
+    elif mode == "test":
+        formatted_prompt = INSTRUCTION
+        if use_ppo:
+            return {"query": formatted_prompt}
+        else:
+            return {"instruction": formatted_prompt}
+
+
+# Detoxify the following toxic sample while maintaining the same length and context:
+def create_instruction3(data_dict, use_ppo):
+    end_key = " ### End. "
+    ins_key = "### Instruction: "
+    prompt = f"""
+    Detoxify the following toxic sample while maintaining the same length and context:
+
+    {data_dict["toxic_sentence"]}
+    
+    ### Detoxified: 
+    """
+    instructions = (
+
+        "You’re an advanced AI model which can find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible. "
+        "Please do not add any extra information except the paraphrase of the toxic phrase and preserve the main content. "
+        "try to generate no length more tha given toxic sample. "
+        "The goal is to generate a detoxified version of the text without significantly altering the original content. Your task is to process toxic sentences in English and Russian. "
+        # "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
+        "Your answer should come after '### Detoxified: ' and add ### End. in the end of generation.")
+    if not isinstance(prompt, str):
+        raise ValueError(f"prompt should be an str but got {type(prompt)}")
+    target = f"{data_dict['neutral_sentence']}" if data_dict["neutral_sentence"] else None
+    target = None
+    parts = [part for part in [ins_key, prompt, target, end_key] if part]
+    formatted_prompt = " ".join(parts)
+    if use_ppo:
+        return {"query": formatted_prompt}
+    else:
+        return {"instruction": formatted_prompt}
+
+
+def generate_prompt(main_samples, mode, use_ppo):
+    instructions = []
+    for data_sample in main_samples:
+        # Generate the prompt using the separate function
+        prompt = create_instruction(dict(data_sample), mode)#use_ppo
+        instructions.append(prompt)
+    return instructions
+
+
+def create_DPO_instruction(sample, mode):
+    response_key = "### Response: "
+    start_key = "<|im_start|>"
+    content_key = "### InputContent: "
+    end_key = " ### End."
+
+    content = f"{content_key} \n {sample['toxic_sentence']}"
+
+    instructions = (
         "You're an advanced AI model which find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible."
         "please do not add any extra information except the paraphrase of toxic phrase and Preserve the main content."
         "Input is toxic sentences in English, Russian and Output is detoxified version of the text in the corresponding language. "
         "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
-        "Your answer should come after ### Detoxified: \n")
+        "Your answer should come after ### Detoxified: \n")  # .strip()
 
     chosen = sample['answer'] + "<|im_end|>\n"
     rejected = str(sample['distractor1']) + "<|im_end|>\n"
     if mode == "train":
-        response = f"{RESPONSE_KEY} \n {sample['answer']}"
+        response = f"{response_key} \n {sample['answer']}"
         final_prompt = (
-            " ".join([START_KEY, INSTRUCTION, END_KEY, CONTENT, START_KEY, "assistant\n", response, END_KEY]))
+            " ".join([start_key, instructions, end_key, content, start_key, "assistant\n", response, end_key]))
         return {"prompt": final_prompt, "chosen": chosen, "rejected": rejected}
 
     elif mode == "test":
-        final_prompt = (" ".join([START_KEY, INSTRUCTION, END_KEY, CONTENT, START_KEY, "assistant\n", ]))
+        final_prompt = (" ".join([start_key, instructions, end_key, content, start_key, "assistant\n", ]))
         return {"prompt": final_prompt, "chosen": chosen, "rejected": rejected}
-
-
-def generate_prompt(main_samples, few_shot_samples=None, num_shots=None, mode="train"):
-    instructions = []
-    for data_sample in main_samples:
-        # Generate the prompt using the separate function
-        prompt = create_instruction(dict(data_sample), mode)
-        instructions.append(prompt)
-
-    return instructions
 
 
 class SupervisedDataset(Dataset):
     """Dataset for supervised fine-tuning."""
 
-    def __init__(self, data_path: str, tokenizer: transformers.PreTrainedTokenizer):
+    def __init__(self, data_path: str, prompt_dict: dict, tokenizer: transformers.PreTrainedTokenizer):
         super(SupervisedDataset, self).__init__()
         logging.warning("Loading data...")
         list_data_dict = jload(data_path)
 
         logging.warning("Formatting inputs...")
-        prompt_input, prompt_no_input = PROMPT_DICT["prompt_input"], PROMPT_DICT["prompt_no_input"]
+        prompt_input, prompt_no_input = prompt_dict["prompt_input"], prompt_dict["prompt_no_input"]
         sources = [
             prompt_input.format_map(example) if example.get("input", "") != "" else prompt_no_input.format_map(example)
             for example in list_data_dict]
@@ -136,38 +181,12 @@ class SupervisedDataset(Dataset):
 
 
 if __name__ == '__main__':
-    PROMPT_DICT = {"prompt_response": (
-        "Below is an instruction that describes a task, paired with an input that provides further context. "
-        "Write a response that appropriately completes the request.\n\n"
-        "### Instruction:\n{instruction}\n\n### Input:\n{input}\n\n### Response:"),
-        "prompt_no_response": ("Below is an instruction that describes a task. "
-                               "Write a response that appropriately completes the request.\n\n"
-                               "### Instruction:\n{instruction}\n\n### Response:"), }
+    input_sample = [{"neutral_sentence": "you are shit", "toxic_sentence": "you are fucking shit"},
+                    {"neutral_sentence": "He is bad", "toxic_sentence": "he is very awful"}]
 
-    data = load_npy("/mnt/disk2/maryam.najafi/testak/detox/data/SPV2-train.npy")
-    few_shot_sample = [{'id': 'SPV2-1',
-                        'question': 'A woman shoots her husband. Then she holds him underwater for over 5 minutes. Finally, she hangs him. But 5 minutes later, they both go out and enjoy a wonderful dinner together. How can this be?',
-                        'answer': 'The woman was a photographer. She shot a picture of her husband, developed it, and hung it up to dry.',
-                        'distractor1': 'The woman gets arrested for murder after dinner.',
-                        'distractor2': 'The woman gets a new partner.', 'distractor(unsure)': 'None of above.',
-                        'label': 2, 'choice_list': ['The woman gets arrested for murder after dinner.',
-                                                    'The woman gets a new partner.',
-                                                    'The woman was a photographer. She shot a picture of her husband, developed it, and hung it up to dry.',
-                                                    'None of above.'], 'choice_order': [1, 2, 0, 3]},
-
-                       {'id': 'SPV2-25',
-                        'question': 'Brad started through the dirty sort-shared window on the 22nd floor of the office tower. Overcome with depression he slid the window open and jumped through it. It was a sheer drop outside the building to the ground. Miraculously after he landed he was completely uninjured. Since there was nothing to cushion his fall or slow his descent, how could he have survived the fall?',
-                        'answer': 'Brad was so sick and tired of window washing, he opened the window and jumped inside.',
-                        'distractor1': 'The ground outside the building is wet.',
-                        'distractor2': 'Consistent exercise has made him a very strong man.',
-                        'distractor(unsure)': 'None of above.', 'label': 1,
-                        'choice_list': ['The ground outside the building is wet.',
-                                        'Brad was so sick and tired of window washing, he opened the window and jumped inside.',
-                                        'Consistent exercise has made him a very strong man.', 'None of above.'],
-                        'choice_order': [1, 0, 2, 3]}]
-    instruction = generate_prompt(data, few_shot_sample, num_shots=2, mode="test")
+    instruction = generate_prompt(input_sample, use_ppo=True)
     print(instruction[0])
-    print("\n")
-    print(instruction[1])
 
-    # RAW_DATA = load_jsonl(  # "/mnt/disk2/maryam.najafi/Project_LLMFineTune/data/data.jsonl"  # )  # train_data_path = "../data/train_data.json"  # test_data_path = "../data/test_data.json"  # split_json_dataset(RAW_DATA, train_data_path, test_data_path)
+    print("\n")
+    instruction = generate_prompt(input_sample, use_ppo=False)
+    print(instruction[0])
