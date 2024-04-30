@@ -23,9 +23,10 @@ from detox.config.config import ModelArguments
 
 
 class Evaluation:
-    def __init__(self, args: argparse.Namespace, samples_df: pd.DataFrame):
+    def __init__(self, args: argparse.Namespace, samples_df: pd.DataFrame, out_dir):
         self.args = args
         self.samples_df = samples_df
+        self.out_dir= out_dir
 
     def prepare_target_label(self, model: AutoModelForSequenceClassification, target_label: Union[int, str]) -> int:
         """
@@ -276,8 +277,8 @@ class Evaluation:
 
         aggregated = {measure: np.mean(values).item() for measure, values in result.items()}
 
-
-        with open(os.path.join(ModelArguments.fine_tuned_model_name_or_path,"eval_out.json"), 'w') as json_file:
+        print(aggregated)
+        with open(self.out_dir, 'w') as json_file:
             json.dump(aggregated, json_file)
         for measure, value in aggregated.items():
 
