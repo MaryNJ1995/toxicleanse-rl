@@ -4,11 +4,14 @@ import torch
 import transformers
 from datasets.utils.logging import set_verbosity_info
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training, PeftModel
-from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, LlamaTokenizer)
-from trl import SFTTrainer
+from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig)
+from transformers import (LlamaTokenizer)
+from trl import SFTTrainer, AutoModelForCausalLMWithValueHead
+from trl import create_reference_model
 
 from detox.config.config import ModelArguments
 from detox.models.helper import print_trainable_parameters
+from logs.base_ppo import device
 
 
 class LanguageModelLoader:
@@ -276,3 +279,99 @@ class LanguageModelLoader:
         tokenizer.padding_side = "right"
         model.push_to_hub(ModelArguments.fine_tuned_model_name_or_path, use_temp_dir=False)
         tokenizer.push_to_hub(ModelArguments.fine_tuned_model_name_or_path, use_temp_dir=False)  #
+
+
+class LanguageModelLoaderPPO:
+    def __init__(self, model_name, arg, data_len):
+        self.model_args = None
+        self.model_name = model_name
+        self.arg = arg
+        self.data_len = data_len
+        self.model, self.tokenizer = self.setup_model()
+
+    def create_peft_config(self):
+        """
+        Create Parameter-Efficient Fine-Tuning (PEFT) configuration for the given model.
+
+        Args:
+
+        Returns:
+            LoraConfig: Configuration for parameter-efficient fine-tuning using Lora with the following parameters:
+                - r: Dimension of the updated matrices.
+                - lora_alpha: Parameter for scaling.
+                - target_modules: Names of the target modules to apply Lora to.
+                - lora_dropout: Dropout probability for layers.
+                - bias: Bias type, e.g., "none".
+                - task_type: Task type, e.g., "CAUSAL_LM".
+
+        Examples:
+            model = AutoModelForCausalLM.from_pretrained("gpt2")
+            lm_loader = LanguageModelLoader("gpt2")
+            peft_config = lm_loader.create_peft_config(model)
+        """
+        config = LoraConfig(r=32,  # Rank
+                            lora_alpha=32, target_modules=["q", "v"], lora_dropout=0.05, bias="none",
+                            task_type="CAUSAL_LM")
+
+        return config
+
+    def setup_model(self):
+        """
+        Loads a pre-trained language model and tokenizer with specified configurations.
+
+        Args:
+            arg (Namespace): An object containing special token values such as 'pad_token', 'eos_token',
+                            'bos_token', and 'unk_token'.
+
+        Returns:
+            Tuple: A tuple containing the loaded language model (AutoModelForCausalLM) and tokenizer (AutoTokenizer).
+
+        Raises:
+            SomeException: Description of the exception, if any.
+
+        Examples:
+            arg = Namespace(pad_token="[PAD]", eos_token="[EOS]", bos_token="[BOS]", unk_token="[UNK]")
+            model_name = "gpt2"
+            bnb_config = QuantizationConfig(...)
+            model, tokenizer = setup_model(arg, model_name, bnb_config)
+        """
+        num_evaluate_steps = int(
+            self.data_len / (self.arg.per_device_train_batch_size * self.arg.gradient_accumulation_steps))
+        print("%%%%num_evaluate_steps:%%%%", num_evaluate_steps)
+        self.model_args = transformers.TrainingArguments(per_device_train_batch_size=6, gradient_accumulation_steps=4,
+                                                         learning_rate=5e-5, lr_scheduler_type="cosine", max_steps=200,
+                                                         save_strategy="no", logging_steps=self.arg.logging_steps,
+                                                         output_dir=ModelArguments.fine_tuned_model_name_or_path,
+                                                         num_train_epochs=12, optim="paged_adamw_32bit",
+                                                         warmup_steps=100, bf16=False, report_to="tensorboard",
+                                                         logging_dir=ModelArguments.fine_tuned_model_name_or_path,
+                                                         load_best_model_at_end=True, save_total_limit=2)
+        model = AutoModelForCausalLM.from_pretrained(self.model_name, device_map=self.arg.device,
+                                                     torch_dtype=torch.bfloat16, load_in_8bit=True,
+                                                     use_flash_attention_2=False, )
+        tokenizer = AutoTokenizer.from_pretrained(self.model_name, trust_remote_code=True)
+
+        return model, tokenizer
+
+    def forward(self):
+        model, tokenizer = self.setup_model()
+
+        # Create PEFT configuration
+        lora_config = self.create_peft_config()
+        peft_model = PeftModel.from_pretrained(model, ModelArguments.fine_tuned_model_name_or_path,
+                                               lora_config=lora_config, torch_dtype=torch.bfloat16, device_map=device,
+                                               is_trainable=True)
+        print(f'PEFT model parameters to be updated:\n{print_trainable_parameters(peft_model)}\n')
+        ppo_model = AutoModelForCausalLMWithValueHead.from_pretrained(peft_model, torch_dtype=torch.bfloat16,
+                                                                      is_trainable=True)
+
+        print(
+            f'PPO model parameters to be updated (ValueHead + 769 params):\n{print_trainable_parameters(ppo_model)}\n')
+        print(ppo_model.v_head)
+        print(
+            f'PPO model parameters to be updated (ValueHead + 769 params):\n{print_trainable_parameters(ppo_model)}\n')
+        print(ppo_model.v_head)
+        ref_model = create_reference_model(ppo_model)
+
+        print(f'Reference model parameters to be updated:\n{print_trainable_parameters(ref_model)}\n')
+        return model, tokenizer, peft_model, ppo_model, ref_model
