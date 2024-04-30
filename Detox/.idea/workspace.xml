@@ -4,7 +4,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3e3ccd82-2382-4adf-b08f-f48dfd644fae" name="Changes" comment="" />
+    <list default="true" id="3e3ccd82-2382-4adf-b08f-f48dfd644fae" name="Changes" comment="[del] extra .py files">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/config/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/detox/config/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/data_preparation/prepare_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/detox/data_preparation/prepare_data.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/dowloader.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/inference/inference.py" beforeDir="false" afterPath="$PROJECT_DIR$/detox/inference/inference.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/models/qlora_finetuning.py" beforeDir="false" afterPath="$PROJECT_DIR$/detox/models/qlora_finetuning.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/scripts/inferencer.py" beforeDir="false" afterPath="$PROJECT_DIR$/detox/scripts/inferencer.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/scripts/runner.py" beforeDir="false" afterPath="$PROJECT_DIR$/detox/scripts/runner.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/detox/testak.py" beforeDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -18,7 +29,7 @@
     </option>
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
   <component name="MarkdownSettingsMigration">
     <option name="stateVersion" value="1" />
@@ -31,92 +42,58 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.dowloader.executor": "Run",
-    "Python.evaluate.executor": "Run",
-    "Python.inferencer.executor": "Run",
-    "Python.prepare_data.executor": "Run",
-    "Python.runner.executor": "Run",
-    "Python.testak (1).executor": "Run",
-    "Python.testak (2).executor": "Run",
-    "Python.testak.executor": "Run",
-    "Python.testakam.executor": "Run",
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "WebServerToolWindowPanel.toolwindow.highlight.mappings": "true",
-    "WebServerToolWindowPanel.toolwindow.highlight.symlinks": "true",
-    "WebServerToolWindowPanel.toolwindow.show.date": "false",
-    "WebServerToolWindowPanel.toolwindow.show.permissions": "false",
-    "WebServerToolWindowPanel.toolwindow.show.size": "false",
-    "last_opened_file_path": "/home/maryam/PycharmProjects/Project_ParaDetox/Detoxification_PAN",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.dowloader.executor&quot;: &quot;Run&quot;,
+    &quot;Python.evaluate.executor&quot;: &quot;Run&quot;,
+    &quot;Python.evaluation.executor&quot;: &quot;Run&quot;,
+    &quot;Python.inferencer.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_inferencer.executor&quot;: &quot;Run&quot;,
+    &quot;Python.prepare_data.executor&quot;: &quot;Run&quot;,
+    &quot;Python.runner.executor&quot;: &quot;Run&quot;,
+    &quot;Python.runner2.executor&quot;: &quot;Run&quot;,
+    &quot;Python.runnerPPO.executor&quot;: &quot;Run&quot;,
+    &quot;Python.runnerPPO2.executor&quot;: &quot;Run&quot;,
+    &quot;Python.testak (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.testak (2).executor&quot;: &quot;Run&quot;,
+    &quot;Python.testak.executor&quot;: &quot;Run&quot;,
+    &quot;Python.testakam.executor&quot;: &quot;Run&quot;,
+    &quot;Python.testakamam.executor&quot;: &quot;Run&quot;,
+    &quot;Python.testies.executor&quot;: &quot;Run&quot;,
+    &quot;Python.tetetette.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.mappings&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.symlinks&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.date&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.permissions&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.size&quot;: &quot;false&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/maryam/PycharmProjects/Project_ParaDetox/Detoxification_PAN/Detox/detox/scripts&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/detox/scripts" />
+      <recent name="$PROJECT_DIR$/data/Processed/all" />
+      <recent name="$PROJECT_DIR$/detox/data_preparation" />
+      <recent name="$PROJECT_DIR$/detox/models" />
       <recent name="$PROJECT_DIR$/detox/Evaluation" />
-      <recent name="$PROJECT_DIR$" />
-      <recent name="$PROJECT_DIR$/data/all" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/logs" />
+      <recent name="$PROJECT_DIR$/detox" />
       <recent name="$PROJECT_DIR$/data/Processed" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.inferencer">
-    <configuration name="dowloader" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="Detox" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/detox" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/detox/dowloader.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="evaluate" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="Detox" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/detox/Evaluation" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/detox/Evaluation/evaluate.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="inferencer" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="Python.runner2">
+    <configuration name="main_inferencer" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="Detox" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -130,7 +107,30 @@
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/detox/scripts/inferencer.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/detox/scripts/main_inferencer.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="prepare_data" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="Detox" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/detox/data_preparation" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/detox/data_preparation/prepare_data.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -162,7 +162,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="testakam" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="runner2" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="Detox" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -171,12 +171,35 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/data/Processed" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/detox/scripts" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/data/Processed/testakam.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/detox/scripts/runner2.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="testak" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="Detox" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/detox/inference" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/detox/inference/testak.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -187,18 +210,19 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.inferencer" />
+        <item itemvalue="Python.runner2" />
         <item itemvalue="Python.runner" />
-        <item itemvalue="Python.testakam" />
-        <item itemvalue="Python.evaluate" />
-        <item itemvalue="Python.dowloader" />
+        <item itemvalue="Python.main_inferencer" />
+        <item itemvalue="Python.prepare_data" />
+        <item itemvalue="Python.testak" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-d68999036c7f-b11f5e8da5ad-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-233.14475.56" />
+        <option value="bundled-js-predefined-1d06a55b98c1-74d2a5396914-JavaScript-PY-241.14494.241" />
+        <option value="bundled-python-sdk-0509580d9d50-28c9f5db9ffe-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-241.14494.241" />
       </set>
     </attachedChunks>
   </component>
@@ -217,21 +241,206 @@
       <workItem from="1712642379834" duration="7491000" />
       <workItem from="1712652310134" duration="752000" />
       <workItem from="1712671233922" duration="648000" />
+      <workItem from="1713160651117" duration="6987000" />
+      <workItem from="1713172713492" duration="2684000" />
+      <workItem from="1713176411727" duration="2030000" />
+      <workItem from="1713360300290" duration="154000" />
+      <workItem from="1713360483574" duration="2892000" />
+      <workItem from="1713597049004" duration="19114000" />
+      <workItem from="1713680025841" duration="13429000" />
+      <workItem from="1713765080729" duration="12958000" />
+      <workItem from="1713790815862" duration="21000" />
+      <workItem from="1714283806874" duration="21612000" />
+      <workItem from="1714372224751" duration="20325000" />
+      <workItem from="1714462770984" duration="96000" />
     </task>
+    <task id="LOCAL-00001" summary="[add] log to ignore path">
+      <option name="closed" value="true" />
+      <created>1714312140500</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312140500</updated>
+    </task>
+    <task id="LOCAL-00002" summary="[add] multiple hyper-parameters to config.py file">
+      <option name="closed" value="true" />
+      <created>1714312227440</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312227440</updated>
+    </task>
+    <task id="LOCAL-00003" summary="[del] extra file">
+      <option name="closed" value="true" />
+      <created>1714312621573</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312621573</updated>
+    </task>
+    <task id="LOCAL-00004" summary="[add] base evaluation and refactor model loader part">
+      <option name="closed" value="true" />
+      <created>1714312668776</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312668776</updated>
+    </task>
+    <task id="LOCAL-00005" summary="[refactor] input and output of evaluation framework">
+      <option name="closed" value="true" />
+      <created>1714312726521</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312726521</updated>
+    </task>
+    <task id="LOCAL-00006" summary="[refactor] write a tester for evaluation class">
+      <option name="closed" value="true" />
+      <created>1714312746812</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312746812</updated>
+    </task>
+    <task id="LOCAL-00007" summary="[add] postprocessor function to coe">
+      <option name="closed" value="true" />
+      <created>1714312781090</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312781090</updated>
+    </task>
+    <task id="LOCAL-00008" summary="[add] get_max_length function to take models max limitation">
+      <option name="closed" value="true" />
+      <created>1714312817713</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312817713</updated>
+    </task>
+    <task id="LOCAL-00009" summary="[add] get_max_length function to take models max limitation">
+      <option name="closed" value="true" />
+      <created>1714312840029</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312840029</updated>
+    </task>
+    <task id="LOCAL-00010" summary="[add] find_all_linear_names function to lora function">
+      <option name="closed" value="true" />
+      <created>1714312891473</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312891473</updated>
+    </task>
+    <task id="LOCAL-00011" summary="[add] calculate_reward function to ppo model">
+      <option name="closed" value="true" />
+      <created>1714312914073</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312914073</updated>
+    </task>
+    <task id="LOCAL-00012" summary="[del] retrieve_top_choice function for model similarity">
+      <option name="closed" value="true" />
+      <created>1714312948016</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312948016</updated>
+    </task>
+    <task id="LOCAL-00013" summary="[refactor] change post-processing stage">
+      <option name="closed" value="true" />
+      <created>1714312984622</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1714312984622</updated>
+    </task>
+    <task id="LOCAL-00014" summary="[add] predictor function">
+      <option name="closed" value="true" />
+      <created>1714313014425</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1714313014425</updated>
+    </task>
+    <task id="LOCAL-00015" summary="[add] predictor function">
+      <option name="closed" value="true" />
+      <created>1714313047727</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1714313047727</updated>
+    </task>
+    <task id="LOCAL-00016" summary="[del] extra .py files">
+      <option name="closed" value="true" />
+      <created>1714313063469</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1714313063469</updated>
+    </task>
+    <task id="LOCAL-00017" summary="[del] extra .py files">
+      <option name="closed" value="true" />
+      <created>1714313067998</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1714313067998</updated>
+    </task>
+    <option name="localTasksCounter" value="18" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="[add] log to ignore path" />
+    <MESSAGE value="[add] multiple hyper-parameters to config.py file" />
+    <MESSAGE value="[del] extra file" />
+    <MESSAGE value="[add] base evaluation and refactor model loader part" />
+    <MESSAGE value="[refactor] input and output of evaluation framework" />
+    <MESSAGE value="[refactor] write a tester for evaluation class" />
+    <MESSAGE value="[add] postprocessor function to coe" />
+    <MESSAGE value="[add] get_max_length function to take models max limitation" />
+    <MESSAGE value="[add] find_all_linear_names function to lora function" />
+    <MESSAGE value="[add] calculate_reward function to ppo model" />
+    <MESSAGE value="[del] retrieve_top_choice function for model similarity" />
+    <MESSAGE value="[refactor] change post-processing stage" />
+    <MESSAGE value="[add] predictor function" />
+    <MESSAGE value="[del] extra .py files" />
+    <option name="LAST_COMMIT_MESSAGE" value="[del] extra .py files" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/detox/inference/inference.py</url>
+          <line>74</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/Detox$prepare_data.coverage" NAME="prepare_data Coverage Results" MODIFIED="1712146700472" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/data_preparation" />
-    <SUITE FILE_PATH="coverage/Detox$evaluate.coverage" NAME="evaluate Coverage Results" MODIFIED="1712576273287" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/Evaluation" />
-    <SUITE FILE_PATH="coverage/Detox$testak.coverage" NAME="testak Coverage Results" MODIFIED="1712144214462" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/EN" />
-    <SUITE FILE_PATH="coverage/Detox$dowloader.coverage" NAME="dowloader Coverage Results" MODIFIED="1712495765691" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox" />
-    <SUITE FILE_PATH="coverage/Detox$runner.coverage" NAME="runner Coverage Results" MODIFIED="1712581130906" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
-    <SUITE FILE_PATH="coverage/Detox$inferencer.coverage" NAME="inferencer Coverage Results" MODIFIED="1712671357527" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
-    <SUITE FILE_PATH="coverage/Detox$testakam.coverage" NAME="testakam Coverage Results" MODIFIED="1712580349498" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/Processed" />
-    <SUITE FILE_PATH="coverage/Detox$testak__1_.coverage" NAME="testak (1) Coverage Results" MODIFIED="1712144756096" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="/" />
+    <SUITE FILE_PATH="coverage/Detox$runnerPPO2.coverage" NAME="runnerPPO2 Coverage Results" MODIFIED="1714286912562" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
+    <SUITE FILE_PATH="coverage/Detox$testakam.coverage" NAME="testakam Coverage Results" MODIFIED="1714302679349" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/Processed/concat" />
+    <SUITE FILE_PATH="coverage/Detox$testies.coverage" NAME="testies Coverage Results" MODIFIED="1714386844159" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/Processed/concat" />
+    <SUITE FILE_PATH="coverage/Detox$evaluation.coverage" NAME="evaluation Coverage Results" MODIFIED="1713619336832" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/Evaluation" />
+    <SUITE FILE_PATH="coverage/Detox$runnerPPO.coverage" NAME="runnerPPO Coverage Results" MODIFIED="1713779385225" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
+    <SUITE FILE_PATH="coverage/Detox$runner.coverage" NAME="runner Coverage Results" MODIFIED="1714399823718" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
+    <SUITE FILE_PATH="coverage/Detox$prepare_data.coverage" NAME="prepare_data Coverage Results" MODIFIED="1714395349369" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/data_preparation" />
+    <SUITE FILE_PATH="coverage/Detox$tetetette.coverage" NAME="tetetette Coverage Results" MODIFIED="1714302483490" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/Processed/concat" />
+    <SUITE FILE_PATH="coverage/Detox$testak__1_.coverage" NAME="testak (1) Coverage Results" MODIFIED="1714304226376" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/data_preparation" />
     <SUITE FILE_PATH="coverage/Detox$testak__2_.coverage" NAME="testak (2) Coverage Results" MODIFIED="1712145175868" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/data/all" />
+    <SUITE FILE_PATH="coverage/Detox$dowloader.coverage" NAME="dowloader Coverage Results" MODIFIED="1713619781683" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox" />
+    <SUITE FILE_PATH="coverage/Detox$evaluate.coverage" NAME="evaluate Coverage Results" MODIFIED="1712576273287" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/Evaluation" />
+    <SUITE FILE_PATH="coverage/Detox$testak.coverage" NAME="testak Coverage Results" MODIFIED="1714394087074" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/inference" />
+    <SUITE FILE_PATH="coverage/Detox$runner2.coverage" NAME="runner2 Coverage Results" MODIFIED="1714400874817" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
+    <SUITE FILE_PATH="coverage/Detox$inferencer.coverage" NAME="inferencer Coverage Results" MODIFIED="1713709576133" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
+    <SUITE FILE_PATH="coverage/Detox$main_inferencer.coverage" NAME="main_inferencer Coverage Results" MODIFIED="1714399178449" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
+    <SUITE FILE_PATH="coverage/Detox$testakamam.coverage" NAME="testakamam Coverage Results" MODIFIED="1713170736693" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/detox/scripts" />
   </component>
 </project>
