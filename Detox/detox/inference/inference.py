@@ -82,28 +82,73 @@ class Predictor:
         self.main_data = main_data
         pass
 
-    def predict(self):
+    def load_finetuned_model(self):
+        lm_loader = LanguageModelLoader(ModelArguments.model_name_or_path, self.args.mode[1], self.args,
+                                        self.instructed_data, self.instructed_data,
+                                        ModelArguments.en_fine_tuned_model_name_or_path)
+        lm_loader.create_bnb_config()
+        base_model, _ = lm_loader.setup_model()
+        # --------------------------------------------- Run model -----------------------------------------------
+
+        for sample, smpl in tqdm(zip(self.instructed_data, self.main_data)):
+            print(smpl["lang"])
+            if smpl["lang"] == "en":
+                print(
+                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.en_fine_tuned_model_name_or_path}")
+
+                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.en_fine_tuned_model_name_or_path,
+                                                          add_bos_token=True, trust_remote_code=True)
+                tokenizer.pad_token = tokenizer.eos_token
+                tokenizer.pad_token_id = tokenizer.eos_token_id
+
+                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.en_fine_tuned_model_name_or_path)
+                return peft_model, tokenizer
+            elif smpl["lang"] == "ru":
+                print(
+                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.ru_fine_tuned_model_name_or_path}")
+
+                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.ru_fine_tuned_model_name_or_path,
+                                                          add_bos_token=True, trust_remote_code=True)
+                tokenizer.pad_token = tokenizer.eos_token
+                tokenizer.pad_token_id = tokenizer.eos_token_id
+
+                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.ru_fine_tuned_model_name_or_path)
+                return peft_model, tokenizer
+            elif smpl["lang"] == "zh":
+                print(
+                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.zh_fine_tuned_model_name_or_path}")
+
+                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.zh_fine_tuned_model_name_or_path,
+                                                          add_bos_token=True, trust_remote_code=True)
+                tokenizer.pad_token = tokenizer.eos_token
+                tokenizer.pad_token_id = tokenizer.eos_token_id
+
+                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.zh_fine_tuned_model_name_or_path)
+                return peft_model, tokenizer
+            else:
+                print(
+                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.fine_tuned_model_name_or_path}")
+
+                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.without_fine_tuned_model_name_or_path,
+                                                          add_bos_token=True, trust_remote_code=True)
+                tokenizer.pad_token = tokenizer.eos_token
+                tokenizer.pad_token_id = tokenizer.eos_token_id
+
+                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.fine_tuned_model_name_or_path)
+                return peft_model, tokenizer
+
+    def predict(self, peft_model, tokenizer):
         """
 
         Returns:
 
         """
-        lm_loader = LanguageModelLoader(ModelArguments.model_name_or_path, self.args.mode[1], self.args,
-                                        self.instructed_data, self.instructed_data)
-        # --------------------------------------------- Run model -----------------------------------------------
-        lm_loader.create_bnb_config()
-        base_model, _ = lm_loader.setup_model()
-        tokenizer = AutoTokenizer.from_pretrained(ModelArguments.fine_tuned_model_name_or_path, add_bos_token=True,
-                                                  trust_remote_code=True)
-        tokenizer.pad_token = tokenizer.eos_token
-        tokenizer.pad_token_id = tokenizer.eos_token_id
-
-        peft_model = PeftModel.from_pretrained(base_model, ModelArguments.fine_tuned_model_name_or_path)
         peft_model.eval()
         final_list = list()
 
         for sample, smpl in tqdm(zip(self.instructed_data, self.main_data)):
-            config = {# "temperature": 0.01,  # Set temperature to 0 to ensure deterministic output
+            print("smlp", smpl)
+            config = {  # "temperature": 0.01,  # Set temperature to 0 to ensure deterministic output
                 # "top_k": 0,  # Set top_k to 0 to force the model to choose the most likely token
                 "max_new_tokens": len(tokenizer.encode(sample["instruction"])) + len(
                     tokenizer.encode(smpl['toxic_sentence'])),
@@ -120,29 +165,31 @@ class Predictor:
                 print("**" * 100)
                 # processed_sample = results[0].replace("Detoxify the following toxic sample and try generate as same length sa given toxic sample.", "")
                 # processed_sample =processed_sample.replace("### Detoxified:", "")
-                print(sample["instruction"])
-                pattern = r"### Detoxified:\s*(.*?)(?=\s*###|$)"
-                processed_sample = re.search(pattern, results[0], re.DOTALL).group(1).strip().lower()
-                processed_sample = processed_sample.split('.')[0].strip()
+                # print(sample["instruction"])
+
+                pattern = r"### Detoxified:\s*(.+?)\s*### End"
+                match = re.search(pattern, results[0], re.DOTALL)
+
+                try:
+                    if match:
+                        processed_sample = match.group(1).replace("### End", "").replace("### Detoxified:", "").replace(
+                            ".", "")
+                        print("Extracted text:", processed_sample)
+                    else:
+                        raise Exception("Pattern not found.")
+                except Exception as e:
+                    print(e)
+                print("processed_sample", processed_sample)
+                processed_sample = processed_sample.split('\n\n')[0].strip()
                 # post_processor = PostProcess(results[0], sample["instruction"])
                 # processed_sample = post_processor.final_process()
                 # print("The main sample is:", smpl["ru_neutral_comment"])
                 # print("Most Similar Choice to the given generated:", processed_sample.split("\n")[0])
                 print("The generated sample:", processed_sample)
                 # print("The generated sample  with .split \n:", processed_sample.split("\n"[0][-1]))
-                final_list.append({"toxic_sentence": smpl["toxic_sentence"],
-                                   "neutral_sentence": processed_sample})  # ,"reference": smpl["ru_neutral_comment"]})
+                print("smpl['neutral_sentence']", smpl['neutral_sentence'])
+                final_list.append({"input": smpl["toxic_sentence"], "prediction": processed_sample,
+                                   "reference": smpl['neutral_sentence']})  # ,"reference": smpl["ru_neutral_comment"]})
         print(final_list)
 
         return final_list
-
-
-if __name__ == '__main__':
-    xx = """
-    ### Instruction: As a highly proficient multiple-choice question-answering system, your task is to meticulously select the most appropriate response from the provided choice_list for the following question. Please respond after ### Response: Be cautious, as the question's context may pose a distraction. Think deeply before finalizing your choice. Pay equal attention to both correct and incorrect options to enhance your selection skills.
-    ### Input Question:
-    Everyone called him "Batman," but he knew nothing about bats and thought they were disgusting. He still cherished being referred to as Batman! How is this possible?
-    and here is choice lists:
-    ### ChoiceList:
-    ['He tries to be friendly.', 'He is afraid others will laugh at him.', 'He was the star baseball player.', 'None of above.']
-    ### Response:  He was the star baseball player.  ### End Response ### Response:  ### End Response ... (rest of your input)"""  # y = """ Instruction: As a highly proficient multiple-choice question-answering system, your task is to meticulously select the most appropriate response from the provided choice_list for the following question. Please respond after ### Response: Be cautious, as the question's context may pose a distraction. Think deeply before finalizing your choice. Pay equal attention to both correct and incorrect options to enhance your selection skills. """  #  # postprocessor = PostProcess(x, y)  #  # most_similar_choice, most_similar_index = postprocessor.process_generated_output()  # print("Most Similar Choice to the given generated:", most_similar_choice)  # print("Most Similar Index to the given generated:", most_similar_index)  # filtered_text = """  #  ### Response:  ### End.   ### Response:  #  FIVE. Remove the 2 letters F and E from five and you have in which is the Roman numeral for four.  ### End.   ### Response:  #  Take the 5 and subtract 2 from it. This results in the number 3. Now, remove the vertical top part of the digit "3" and you are left with the digit "4."   ### End.   ### Response:  #  Imagine"""  # """  # print("filtered_output is::::::::::::::::::::::\n\n", filtered_text)  #  # # Use a regular expression to find all occurrences of the pattern between '### Response:' and '### End'  #  # extracted_template = re.findall(r'### Response:(.*?)### End', filtered_text, re.DOTALL)  # if not extracted_template:  #     print("The list is empty")  # else:  #     for sample in extracted_template:  #         if not sample:  #             print("Selected sample Null", sample)  #             break  #         else:  #             extracted_response = sample.strip()  #             print("Extracted Response:\n", extracted_response)  #  #  # if extracted_templates:  #     # Extracted response is the first match  #     if len(extracted_templates) > 1:  #         if extracted_templates[0]:  #             extracted_response = extracted_templates[0].strip()  #         else:  #             extracted_templates = extracted_templates[1].strip()  #     else:  #         extracted_response = extracted_templates[0].strip()  #  # print("Extracted Response:\n", extracted_response)  # else:  #     print("ERROR: No match found.")  #     y = """  #      ### Response: ### Response:  #  Chocolate.  ### End.  ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End.   ### End  # Extracted Response:  #     """
