@@ -4,14 +4,15 @@ import torch
 import transformers
 from datasets.utils.logging import set_verbosity_info
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training, PeftModel
-from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig)
+from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, LlamaTokenizer)
 from trl import SFTTrainer
 
+from detox.config.config import ModelArguments
 from detox.models.helper import print_trainable_parameters
 
 
 class LanguageModelLoader:
-    def __init__(self, model_name, mode, arg, train_data, eval_data):
+    def __init__(self, model_name, mode, arg, train_data, eval_data, out_dir):
         self.model_args = None
         self.model_name = model_name
         self.arg = arg
@@ -20,6 +21,7 @@ class LanguageModelLoader:
         self.eval_data = eval_data
         # self.accelerator = accelerator
         self.model, self.tokenizer = self.setup_model()
+        self.out_dir = out_dir
 
     @staticmethod
     def create_bnb_config():
@@ -86,13 +88,6 @@ class LanguageModelLoader:
         peft_model = get_peft_model(model, peft_config)
         return peft_model
 
-    # def create_peft_model(self):
-    # peft_model = AutoPeftModelForCausalLM.from_pretrained(self.model_name, low_cpu_mem_usage=True,
-    #                                                       torch_dtype=torch.bfloat16, load_in_4bit=True, )
-    # peft_model.config.use_cache = False
-    # return peft_model
-
-    # SOURCE https://github.com/artidoro/qlora/blob/main/qlora.py
     def find_all_linear_names(self):
         """
         Find all linear module names in the given language model.
@@ -113,7 +108,6 @@ class LanguageModelLoader:
             if isinstance(module, cls):
                 names = name.split(".")
                 lora_module_names.add(names[0] if len(names) == 1 else names[-1])
-
         #    if 'lm_head' in lora_module_names:  # needed for 16-bit
         #        lora_module_names.remove('lm_head')
         return list(lora_module_names)
@@ -143,56 +137,33 @@ class LanguageModelLoader:
         num_evaluate_steps = int(
             len(self.train_data) / (self.arg.per_device_train_batch_size * self.arg.gradient_accumulation_steps))
         print("%%%%num_evaluate_steps:%%%%", num_evaluate_steps)
-        self.model_args2 = transformers.TrainingArguments(output_dir=self.arg.out_dir,
-                                                          per_device_train_batch_size=self.arg.per_device_train_batch_size,
-                                                          per_device_eval_batch_size=self.arg.per_device_train_batch_size,
-                                                          evaluation_strategy=self.arg.evaluation_strategy,
-                                                          load_best_model_at_end=True, logging_steps=num_evaluate_steps,
-                                                          gradient_accumulation_steps=self.arg.gradient_accumulation_steps,
-                                                          num_train_epochs=self.arg.num_train_epochs,
-                                                          # report_to="tensorboard",
-                                                          optim="paged_adamw_32bit",
-                                                          learning_rate=self.arg.learning_rate, group_by_length=True,
-                                                          fp16=True, ddp_find_unused_parameters=False, bf16=False,
-                                                          max_grad_norm=self.arg.max_grad_norm,
-                                                          warmup_ratio=self.arg.warmup_ratio, logging_first_step=True,
-                                                          lr_scheduler_type="cosine", tf32=False,
-                                                          metric_for_best_model="loss", save_total_limit=2,
-                                                          save_steps=num_evaluate_steps, )
         self.model_args = transformers.TrainingArguments(per_device_train_batch_size=6, gradient_accumulation_steps=4,
                                                          learning_rate=5e-5, lr_scheduler_type="cosine", max_steps=200,
                                                          save_strategy="no", logging_steps=self.arg.logging_steps,
-                                                         output_dir=self.arg.out_dir, num_train_epochs=10,
-                                                         optim="paged_adamw_32bit", warmup_steps=100, bf16=False,
-                                                         save_total_limit=2)
+                                                         output_dir=ModelArguments.fine_tuned_model_name_or_path,
+                                                         num_train_epochs=12, optim="paged_adamw_32bit",
+                                                         warmup_steps=100, bf16=False, report_to="tensorboard",
+                                                         load_best_model_at_end=True, save_total_limit=2)
         n_gpus = torch.cuda.device_count()
 
         # configuration = MistralConfig()
         model = AutoModelForCausalLM.from_pretrained(self.model_name,  # config=configuration,
                                                      quantization_config=self.create_bnb_config(), device_map="auto",
                                                      torch_dtype=torch.bfloat16,  # '':torch.cuda.current_device()}
-                                                     load_in_8bit=True,
-                                                     # dispatch efficiently the model on the available ressources
-                                                     # max_memory={i: f"{self.arg.max_memory}MB" for i in range(n_gpus)},
-                                                     # Requires Flash Attention 2 installation
-                                                     use_flash_attention_2=False, )  # .to(device)
+                                                     load_in_8bit=True, use_flash_attention_2=False, )  # .to(device)
         model.config.use_cache = False
-        # ref_model = AutoModelForCausalLM.from_pretrained(self.model_name,  # config=configuration,
-        #                                                  quantization_config=self.create_bnb_config(),
-        #                                                  device_map="auto", torch_dtype=torch.bfloat16,
-        #                                                  # '':torch.cuda.current_device()}
-        #                                                  load_in_8bit=True,
-        #                                                  # dispatch efficiently the model on the available ressources
-        #                                                  max_memory={i: f"{self.arg.max_memory}MB" for i in
-        #                                                              range(n_gpus)},
-        #                                                  # Requires Flash Attention 2 installation
-        #                                                  use_flash_attention_2=False, )  # .to(device)
-        tokenizer = AutoTokenizer.from_pretrained(self.model_name, trust_remote_code=True)
-        # (, padding_side="left",
-        # pad_to_multiple_of=arg.max_length,
-        # model_max_length=arg.max_length,
-        # add_eos_token=True, model_max_length=512, use_fast=False,
-        # trust_remote_code=True, )  # .to(device)
+        if "lama" in self.model_name:
+            tokenizer = LlamaTokenizer.from_pretrained(self.model_name)
+            print("Model is LAMA based LM!!!!!")
+            # required for llama
+            tokenizer.add_special_tokens(
+                {"eos_token": "</s>", "bos_token": "</s>", "unk_token": "</s>", "pad_token": "[PAD]", })
+        else:
+            tokenizer = AutoTokenizer.from_pretrained(self.model_name, device_map=self.arg.device)
+            if getattr(tokenizer, "pad_token", None) is None:
+                tokenizer.pad_token = tokenizer.eos_token
+                tokenizer.pad_token_id = tokenizer.eos_token_id
+        # tokenizer = AutoTokenizer.from_pretrained(self.model_name, trust_remote_code=True)
         if self.mode == "train":
             if tokenizer.pad_token is None:
                 self.smart_tokenizer_and_embedding_resize(special_tokens_dict=dict(pad_token="[PAD]"),
@@ -221,9 +192,17 @@ class LanguageModelLoader:
     @staticmethod
     def smart_tokenizer_and_embedding_resize(special_tokens_dict: {}, tokenizer: transformers.PreTrainedTokenizer,
                                              model: transformers.PreTrainedModel, ):
-        """Resize tokenizer and embedding.
+        """
+        Resize tokenizer and embedding.
 
         Note: This is the unoptimized version that may make your embedding size not be divisible by 64.
+        Args:
+            special_tokens_dict:
+            tokenizer:
+            model:
+
+        Returns:
+
         """
         num_new_tokens = tokenizer.add_special_tokens(special_tokens_dict)
         model.resize_token_embeddings(len(tokenizer))
@@ -246,9 +225,11 @@ class LanguageModelLoader:
             output_embeddings[-num_new_tokens:] = output_embeddings_avg
 
     def forward(self):
-        # parser = transformers.HfArgumentParser((ModelArguments, DataArguments, TrainingArguments))
-        # model_args, _, _ = parser.parse_args_into_dataclasses()
+        """
 
+        Returns:
+
+        """
         model, tokenizer = self.setup_model()
 
         # Create PEFT configuration
@@ -265,28 +246,11 @@ class LanguageModelLoader:
                 print("=" * 80)
                 print("Your GPU supports bfloat16: accelerate training with bf16=True")
                 print("=" * 80)
-        # Prepare model for kbit training
-        # model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-
-        # Check for multiple GPUs and set model properties accordingly
         model = self.peft_model_initializing()
-        # Create PEFT model
-        # model = get_peft_model(model, peft_config)
         print_trainable_parameters(model)
-        # model = accelerator.prepare_model(model)
-        # Create and initialize the trainer
         trainer = SFTTrainer(model=model, train_dataset=self.train_data, eval_dataset=self.eval_data,
                              peft_config=peft_config, max_seq_length=self.arg.max_length, tokenizer=tokenizer,
                              args=self.model_args, dataset_text_field="instruction", )
-        # peft_model = self.create_peft_model()
-        #
-        # trainer = DPOTrainer(model, ref_model, args=self.model_args, train_dataset=self.train_data,
-        #                          tokenizer=tokenizer, beta=0.1, max_prompt_length=1024,
-        #                          max_length=self.arg.max_length )
-        # https://towardsdatascience.com/fine-tune-a-mistral-7b-model-with-direct-preference-optimization-708042745aac
-        # https://colab.research.google.com/drive/15iFBr1xWgztXvhrj5I9fBv20c7CFOPBE?usp=sharing#scrollTo=MCD77GZ60DOT
-        # https://github.com/mzbac/llama2-fine-tune/blob/master/dpo_trainer.py
-        # Disable caching for both PEFT model and original model
         model.config.use_cache = False
 
         # Set verbosity to info
@@ -297,19 +261,18 @@ class LanguageModelLoader:
 
         # Save the last checkpoint of the model
         print("Saving last checkpoint of the model...")
-        trainer.save_model(
-            self.arg.out_dir)  # trainer.save_state()  # safe_save_model_for_hf_trainer(trainer=trainer, output_dir=self.arg.out_dir)  # Flush memory  # del dpo_trainer, model, ref_model  # torch.cuda.empty_cache()  #  # # Reload model in FP16 (instead of NF4)  # base_model = AutoModelForCausalLM.from_pretrained(  #     model_name,  #     return_dict=True,  #     torch_dtype=torch.float16,  # )  # tokenizer = AutoTokenizer.from_pretrained(model_name)  #  # # Merge base model with the adapter  # model = PeftModel.from_pretrained(base_model, "final_checkpoint")  # model = model.merge_and_unload()  #  # # Save model and tokenizer  # model.save_pretrained("new_model")  # tokenizer.save_pretrained("new_model")
+        trainer.save_model(self.out_dir)
 
     def run_and_merge(self, model_name):
         # Reload model in FP16 and merge it with LoRA weights
         base_model = AutoModelForCausalLM.from_pretrained(self.model, low_cpu_mem_usage=True, return_dict=True,
                                                           torch_dtype=torch.float16, device_map="auto", )
-        model = PeftModel.from_pretrained(base_model, self.arg.out_dir)
+        model = PeftModel.from_pretrained(base_model, ModelArguments.fine_tuned_model_name_or_path)
         model = model.merge_and_unload()
 
         # Reload tokenizer to save it
         tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
         tokenizer.pad_token = tokenizer.eos_token
         tokenizer.padding_side = "right"
-        model.push_to_hub(self.arg.out_dir, use_temp_dir=False)
-        tokenizer.push_to_hub(self.arg.out_dir, use_temp_dir=False)  #
+        model.push_to_hub(ModelArguments.fine_tuned_model_name_or_path, use_temp_dir=False)
+        tokenizer.push_to_hub(ModelArguments.fine_tuned_model_name_or_path, use_temp_dir=False)  #
