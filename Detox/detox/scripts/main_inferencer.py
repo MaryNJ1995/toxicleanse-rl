@@ -1,6 +1,3 @@
-
-# -*- coding: utf-8 -*-
-
 import logging
 import os
 from logging.handlers import RotatingFileHandler
@@ -11,7 +8,6 @@ from tqdm import tqdm
 from transformers import set_seed
 
 from detox import generate_prompt
-from detox import jload
 from detox.Evaluation import Evaluation
 from detox.config import BaseConfig
 from detox.config.config import ModelArguments
@@ -56,20 +52,32 @@ if __name__ == "__main__":
 
     # --------------------------------------------- Generate Prediction -----------------------------------------------
 
-    pred_ins = Predictor(ARGS, instructed_DEV_DATA, DEV_DATA_ZH)
-    PEFT_MODEL, TOKENIZER = pred_ins.load_finetuned_model()
-    FINAL_LIST = pred_ins.predict(PEFT_MODEL, TOKENIZER)
+    PRED_INS = Predictor(ARGS, instructed_DEV_DATA, DEV_DATA_EN)
+    PEFT_MODEL, TOKENIZER = PRED_INS.load_finetuned_model()
+    FINAL_LIST = PRED_INS.predict(PEFT_MODEL, TOKENIZER)
     print(FINAL_LIST)
     # --------------------------------------------- Evaluate Prediction -----------------------------------------------
     FINAL_DF = pd.DataFrame(FINAL_LIST)
-    evaluation = Evaluation(ARGS, FINAL_DF,
-                            os.path.join(ModelArguments.en_fine_tuned_model_name_or_path, "test_out.json"))
-    evaluation.main()
-    # print("the Evaluated file is saved")
-    # print(FINAL_LIST)
-    # FINAL_DF = pd.DataFrame(FINAL_LIST)
-    FINAL_DF.to_csv(os.path.join(ModelArguments.en_fine_tuned_model_name_or_path, "test_out.tsv"),
-                    sep='\t', index=False)
-    FINAL_DF.to_csv(os.path.join(ModelArguments.en_fine_tuned_model_name_or_path, "test_out.csv"),
+    EVAL_INS = Evaluation(ARGS, FINAL_DF,
+                          os.path.join(ModelArguments.en_fine_tuned_model_name_or_path_final, "hi_test_out33.json"))
+    EVAL_INS.main()
+    raw_test_file = "/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Submission/sample_submission_test(1).tsv"
+    raw_dev_file = "/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Submission/sample_submission_dev(1).tsv"
+    existing_df = pd.read_csv(raw_test_file, sep='\t')
+
+    # Assuming out_df is your new DataFrame
+    # Merge the existing DataFrame with the new DataFrame, ensuring existing columns are not overwritten
+    merged_df = pd.concat([existing_df, FINAL_DF], axis=1)
+
+    # Write the merged DataFrame back to the TSV file
+    # merged_df.to_csv(raw_test_file, sep='\t', index=False)
+    merged_df.to_csv(os.path.join(ModelArguments.en_fine_tuned_model_name_or_path_final, "hi_test_out33.tsv"), sep='\t',
+                     index=False)
+    merged_df.to_csv(os.path.join(ModelArguments.en_fine_tuned_model_name_or_path_final, "hi_test_out33.csv"),
+                     index=False)
+    print("Out df is saved")
+    FINAL_DF.to_csv("/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Processed/test/hi_test_en_out.tsv", sep='\t',
+                    index=False)
+    FINAL_DF.to_csv("/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Processed/test/hi_test_en_out.csv",
                     index=False)
     print("Out df is saved")
