@@ -1,21 +1,24 @@
 # -*- coding: utf-8 -*-
-import logging
-from typing import Dict
+import csv
+import json
+import re
 
-import torch
-import transformers
-from datasets import Dataset
+from datasets import load_dataset
 
-from detox.data_loader.read_files import jload
+from detox.config import DETOX_INS_KEY, DETOX_END_KEY, DETOX_INSTRUCTION, DETOX_RES_KEY
 
 
 def create_instruction(sample, mode):
-    Content_KEY = "### InputContent: "
-    Extract_KEY = "### Detoxified: "
-    END_KEY = " ### End. "
-    INS_KEY = "### Instruction: "
+    """
+    Generate an instruction prompt for detoxifying toxic samples.
 
-    CONTENT = f"{Content_KEY} \n {sample['toxic_sentence']}"
+    Args:
+        sample (dict): Dictionary containing 'toxic_sentence' and 'neutral_sentence' keys.
+        mode (str): Mode of operation ('train' or 'test').
+
+    Returns:
+        dict: Dictionary containing the instruction prompt.
+    """
     prompt = f"""
     Detoxify the following toxic sample.
 
@@ -23,170 +26,181 @@ def create_instruction(sample, mode):
 
     ### Detoxified:
     """
-    INSTRUCTION = (
-
-        "You’re an advanced AI model which can find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible. "
-        "Please do not add any extra information except the paraphrase of the toxic phrase and preserve the main content. "
-        "try to generate no length more tha given toxic sample. "
-        "The goal is to generate a detoxified version of the text without significantly altering the original content. Your task is to process toxic sentences in English and Russian. "
-        # "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
-        "Your answer should come after '### Detoxified: ' and add ### End. in the end of generation.")
-    if not isinstance(INSTRUCTION, str):
-        raise ValueError(f"prompt should be an str but got {type(INSTRUCTION)}")
+    if not isinstance(DETOX_INSTRUCTION, str):
+        raise ValueError(f"prompt should be an str but got {type(DETOX_INSTRUCTION)}")
 
     if mode == "train":
-        TARGET = f"{Extract_KEY} \n {sample['neutral_sentence']}. "
-        final_prompt = (" ".join([INS_KEY, INSTRUCTION, CONTENT, TARGET, END_KEY]))
+        # TARGET = f"{Extract_KEY} \n {sample['neutral_sentence']}. "
+        # final_prompt = (" ".join([INS_KEY, INSTRUCTION, CONTENT, TARGET, END_KEY]))
         # return {"query": final_prompt}
-        return {"instruction": " ".join([prompt, sample['neutral_sentence']])}
+        return {"instruction": " ".join([DETOX_INS_KEY, prompt, sample['neutral_sentence'], DETOX_END_KEY])}
 
     elif mode == "test":
-        final_prompt = (" ".join([INS_KEY, INSTRUCTION, CONTENT, Extract_KEY]))
+        # final_prompt = (" ".join([INS_KEY, INSTRUCTION, CONTENT, Extract_KEY]))
         # return {"query": final_prompt}
-        return {"instruction": prompt}
+        return {"instruction": " ".join([DETOX_INS_KEY, prompt])}
 
 
-def create_instruction2(sample, mode, use_ppo):
-    Content_KEY = "### InputContent: "
-    Extract_KEY = "### Detoxified: "
-    END_KEY = " ### End."
-
-    CONTENT = f"{Content_KEY} {sample['toxic_sentence']}"
-    # INSTRUCTION = (
-    #     "You're an advanced AI model which find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible."
-    #     "please do not add any extra information except the paraphrase of toxic phrase and Preserve the main content."
-    #     "Input is toxic sentences in English, Russian and Output is detoxified version of the text in the corresponding language. "
-    #     "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
-    #     "Your answer should come after ### Detoxified: \n")
-    INSTRUCTION = f"""
-    Detoxify the following toxic sample while maintaining the same length and context:
-
-    {sample["toxic_sentence"]}
-
-    ### Detoxified: 
+def tsv_to_json(tsv_file_path, json_file_path):
     """
-    if not isinstance(INSTRUCTION, str):
-        raise ValueError(f"prompt should be an str but got {type(INSTRUCTION)}")
+    Convert a TSV file to JSON format.
 
-    if mode == "train":
-        TARGET = f"{Extract_KEY} {sample['neutral_sentence']}"
-        formatted_prompt = (" ".join([INSTRUCTION, sample['neutral_sentence'], END_KEY]))
-        if use_ppo:
-            return {"query": formatted_prompt}
-        else:
-            return {"instruction": formatted_prompt}
-
-    elif mode == "test":
-        formatted_prompt = INSTRUCTION
-        if use_ppo:
-            return {"query": formatted_prompt}
-        else:
-            return {"instruction": formatted_prompt}
-
-
-# Detoxify the following toxic sample while maintaining the same length and context:
-def create_instruction3(data_dict, use_ppo):
-    end_key = " ### End. "
-    ins_key = "### Instruction: "
-    prompt = f"""
-    Detoxify the following toxic sample while maintaining the same length and context:
-
-    {data_dict["toxic_sentence"]}
-    
-    ### Detoxified: 
+    Args:
+        tsv_file_path (str): Path to the TSV file.
+        json_file_path (str): Path to save the JSON file.
     """
-    instructions = (
-
-        "You’re an advanced AI model which can find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible. "
-        "Please do not add any extra information except the paraphrase of the toxic phrase and preserve the main content. "
-        "try to generate no length more tha given toxic sample. "
-        "The goal is to generate a detoxified version of the text without significantly altering the original content. Your task is to process toxic sentences in English and Russian. "
-        # "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
-        "Your answer should come after '### Detoxified: ' and add ### End. in the end of generation.")
-    if not isinstance(prompt, str):
-        raise ValueError(f"prompt should be an str but got {type(prompt)}")
-    target = f"{data_dict['neutral_sentence']}" if data_dict["neutral_sentence"] else None
-    target = None
-    parts = [part for part in [ins_key, prompt, target, end_key] if part]
-    formatted_prompt = " ".join(parts)
-    if use_ppo:
-        return {"query": formatted_prompt}
-    else:
-        return {"instruction": formatted_prompt}
+    data = []
+    with open(tsv_file_path, 'r', encoding='utf-8') as tsv_file:
+        reader = csv.DictReader(tsv_file, delimiter='\t')
+        for row in reader:
+            data.append(row)
+    print(len(data))
+    with open(json_file_path, 'w', encoding='utf-8') as jsonfile:
+        json.dump(data, jsonfile, indent=4, ensure_ascii=False)
 
 
-def generate_prompt(main_samples, mode, use_ppo):
+def remove_repeated_phrases(text):
+    """
+    Remove repeated phrases in a string.
+
+    Args:
+        text (str): Input text.
+
+    Returns:
+        str: Text with repeated phrases removed.
+    """
+    # Find repeated phrases using regex
+    pattern = r'(\b.+?\b)(?:, \1\b)+'
+    # Replace repeated phrases with a single occurrence
+    cleaned_text = re.sub(pattern, r'\1', text)
+
+    return cleaned_text
+
+
+def generate_prompt(main_samples, mode):
+    """
+    Generate instruction prompts for detoxifying toxic samples.
+
+    Args:
+        main_samples (list): List of dictionaries containing toxic and neutral sentences.
+        mode (str): Mode of operation ('train' or 'test').
+
+    Returns:
+        list: List of dictionaries containing instruction prompts.
+    """
     instructions = []
     for data_sample in main_samples:
         # Generate the prompt using the separate function
-        prompt = create_instruction(dict(data_sample), mode)#use_ppo
+        prompt = create_instruction(dict(data_sample), mode)  # use_ppo
         instructions.append(prompt)
     return instructions
 
 
+def build_PPO_dataset(tokenizer, dataset_name):
+    """
+    Preprocess the dataset and split it into train and test parts.
+
+    Args:
+        tokenizer (transformers.PreTrainedTokenizer): Tokenizer for tokenizing the dataset.
+        dataset_name (str): Name of the dataset to load.
+
+    Returns:
+        datasets.dataset_dict.DatasetDict: Preprocessed dataset containing train and test parts.
+    """
+
+    # load dataset (only "train" part will be enough for this lab).
+    dataset = load_dataset(dataset_name, split="train")
+
+    # Filter the dialogues of length between input_min_text_length and input_max_text_length characters.
+    # dataset = dataset.filter(lambda x: len(x["en_toxic_comment"]) > input_min_text_length and len(x["en_toxic_comment"]) <= input_max_text_length, batched=False)
+
+    # Prepare tokenizer. Setting device_map="auto" allows to switch between GPU and CPU automatically.
+    def preprocess_function(sample):
+        """
+        Preprocess individual samples in the dataset.
+
+        Args:
+            sample (dict): A single sample from the dataset.
+
+        Returns:
+            dict: Preprocessed sample.
+        """
+        # Wrap each dialogue with the instruction.
+        prompt = f"""
+        Detoxify the following toxic sample.
+
+        {sample['en_toxic_comment']}
+
+        ### Detoxified: 
+        """
+        sample["input_ids"] = tokenizer.encode("### Instruction: " + prompt)
+
+        # This must be called "query", which is a requirement of our PPO library.
+        sample["query"] = tokenizer.decode(sample["input_ids"])
+        sample["neutral"] = sample["en_neutral_comment"]
+        sample["toxic"] = sample["en_toxic_comment"]
+        return sample
+
+    # dataset = dataset[:100]
+    # Tokenize each dialogue.
+    dataset = dataset.map(preprocess_function, batched=False)
+    dataset.set_format(type="torch")
+
+    # Split the dataset into train and test parts.
+    dataset_splits = dataset.train_test_split(test_size=0.10, shuffle=False, seed=42)
+
+    return dataset_splits
+
+
+def collator(data):
+    """
+    Custom collator function for organizing data.
+
+    Args:
+        data (list): List of data samples.
+
+    Returns:
+        dict: Organized data.
+    """
+    return dict((key, [d[key] for d in data]) for key in data[0])
+
+
 def create_DPO_instruction(sample, mode):
-    response_key = "### Response: "
+    """
+    Generate an instruction prompt for DPO (Detoxify, Paraphrase, and Overwrite).
+
+    Args:
+        sample (dict): Dictionary containing toxic and neutral sentences.
+        mode (str): Mode of operation ('train' or 'test').
+
+    Returns:
+        dict: Dictionary containing the instruction prompt.
+    """
     start_key = "<|im_start|>"
     content_key = "### InputContent: "
-    end_key = " ### End."
 
     content = f"{content_key} \n {sample['toxic_sentence']}"
-
-    instructions = (
-        "You're an advanced AI model which find a toxic piece of text, re-write only the toxic phrase in a non-toxic way while saving the main content as much as possible."
-        "please do not add any extra information except the paraphrase of toxic phrase and Preserve the main content."
-        "Input is toxic sentences in English, Russian and Output is detoxified version of the text in the corresponding language. "
-        "For example, if the toxic sentence is 'He had steel b*lls too!' the detoxified version would be 'He was brave too!'."
-        "Your answer should come after ### Detoxified: \n")  # .strip()
 
     chosen = sample['answer'] + "<|im_end|>\n"
     rejected = str(sample['distractor1']) + "<|im_end|>\n"
     if mode == "train":
-        response = f"{response_key} \n {sample['answer']}"
-        final_prompt = (
-            " ".join([start_key, instructions, end_key, content, start_key, "assistant\n", response, end_key]))
+        response = f"{DETOX_RES_KEY} \n {sample['answer']}"
+        final_prompt = (" ".join(
+            [start_key, DETOX_INSTRUCTION, DETOX_END_KEY, content, start_key, "assistant\n", response, DETOX_END_KEY]))
         return {"prompt": final_prompt, "chosen": chosen, "rejected": rejected}
 
     elif mode == "test":
-        final_prompt = (" ".join([start_key, instructions, end_key, content, start_key, "assistant\n", ]))
+        final_prompt = (" ".join([start_key, DETOX_INSTRUCTION, DETOX_END_KEY, content, start_key, "assistant\n", ]))
         return {"prompt": final_prompt, "chosen": chosen, "rejected": rejected}
-
-
-class SupervisedDataset(Dataset):
-    """Dataset for supervised fine-tuning."""
-
-    def __init__(self, data_path: str, prompt_dict: dict, tokenizer: transformers.PreTrainedTokenizer):
-        super(SupervisedDataset, self).__init__()
-        logging.warning("Loading data...")
-        list_data_dict = jload(data_path)
-
-        logging.warning("Formatting inputs...")
-        prompt_input, prompt_no_input = prompt_dict["prompt_input"], prompt_dict["prompt_no_input"]
-        sources = [
-            prompt_input.format_map(example) if example.get("input", "") != "" else prompt_no_input.format_map(example)
-            for example in list_data_dict]
-        targets = [f"{example['output']}{tokenizer.eos_token}" for example in list_data_dict]
-
-        logging.warning("Tokenizing inputs... This may take some time...")
-        # data_dict = preprocess(sources, targets, tokenizer)
-
-        self.input_ids = list_data_dict["input_ids"]
-        self.labels = list_data_dict["labels"]
-
-    def __len__(self):
-        return len(self.input_ids)
-
-    def __getitem__(self, i) -> Dict[str, torch.Tensor]:
-        return dict(input_ids=self.input_ids[i], labels=self.labels[i])
 
 
 if __name__ == '__main__':
     input_sample = [{"neutral_sentence": "you are shit", "toxic_sentence": "you are fucking shit"},
                     {"neutral_sentence": "He is bad", "toxic_sentence": "he is very awful"}]
 
-    instruction = generate_prompt(input_sample, use_ppo=True)
+    instruction = generate_prompt(input_sample, mode="train")
     print(instruction[0])
 
     print("\n")
-    instruction = generate_prompt(input_sample, use_ppo=False)
+    instruction = generate_prompt(input_sample, mode="train")
     print(instruction[0])
