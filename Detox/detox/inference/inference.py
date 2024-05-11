@@ -171,51 +171,23 @@ class Predictor:
 
         peft_model.eval()
         final_list = list()
-
         for sample, smpl in tqdm(zip(self.instructed_data, self.main_data)):
-            print("smlp", smpl)
-            config = {  # "temperature": 0.01,  # Set temperature to 0 to ensure deterministic output
-                # "top_k": 0,  # Set top_k to 0 to force the model to choose the most likely token
-                "max_new_tokens": len(tokenizer.encode(sample["instruction"])) + len(
-                    tokenizer.encode(smpl['toxic_sentence'])),
-                # Set max_length to ensure the output has the same length as input
-                "repetition_penalty": 1}
-            token_sample = tokenizer(sample["instruction"], return_tensors="pt", max_length=self.args.max_length,
-                                     truncation=True).to("cuda:0")
-            model_output = peft_model.generate(**token_sample, **config, pad_token_id=tokenizer.eos_token_id)
+            config = {"max_new_tokens": len(tokenizer.encode(sample["instruction"])) + len(
+                tokenizer.encode(smpl['toxic_sentence'])), "max_length": 70, "repetition_penalty": 1}
             with (torch.no_grad()):
-                #
+                token_sample = tokenizer(sample["instruction"], return_tensors="pt", max_length=self.args.max_length,
+                                         truncation=True).to("cuda:0")
+                model_output = peft_model.generate(**token_sample, **config, pad_token_id=tokenizer.eos_token_id)
+
                 results = [tokenizer.decode(gen, skip_special_tokens=True) for gen in model_output]
-                print("**" * 100)
-                print("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaall samples", results[0])
-                print("**" * 100)
-                # processed_sample = results[0].replace("Detoxify the following toxic sample and try generate as same length sa given toxic sample.", "")
-                # processed_sample =processed_sample.replace("### Detoxified:", "")
-                # print(sample["instruction"])
-
-                pattern = r"### Detoxified:\s*(.+?)\s*### End"
-                match = re.search(pattern, results[0], re.DOTALL)
-
-                try:
-                    if match:
-                        processed_sample = match.group(1).replace("### End", "").replace("### Detoxified:", "").replace(
-                            ".", "")
-                        print("Extracted text:", processed_sample)
-                    else:
-                        raise Exception("Pattern not found.")
-                except Exception as e:
-                    print(e)
-                print("processed_sample", processed_sample)
+                pro_ins = PostProcess(self.args, results[0], self.instructed_data[0])
+                processed_sample = pro_ins.extract_processed_sample()
                 processed_sample = processed_sample.split('\n\n')[0].strip()
-                # post_processor = PostProcess(results[0], sample["instruction"])
-                # processed_sample = post_processor.final_process()
-                # print("The main sample is:", smpl["ru_neutral_comment"])
-                # print("Most Similar Choice to the given generated:", processed_sample.split("\n")[0])
+                print("smlp", smpl)
                 print("The generated sample:", processed_sample)
-                # print("The generated sample  with .split \n:", processed_sample.split("\n"[0][-1]))
                 print("smpl['neutral_sentence']", smpl['neutral_sentence'])
                 final_list.append({"input": smpl["toxic_sentence"], "prediction": processed_sample,
-                                   "reference": smpl['neutral_sentence']})  # ,"reference": smpl["ru_neutral_comment"]})
+                                   "reference": smpl['neutral_sentence']})
         print(final_list)
 
         return final_list
