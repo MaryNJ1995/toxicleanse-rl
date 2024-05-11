@@ -130,54 +130,32 @@ class Predictor:
                                         ModelArguments.en_fine_tuned_model_name_or_path)
         lm_loader.create_bnb_config()
         base_model, _ = lm_loader.setup_model()
-        # --------------------------------------------- Run model -----------------------------------------------
 
+        # Initialize model and tokenizer
         for sample, smpl in tqdm(zip(self.instructed_data, self.main_data)):
-            print(smpl["lang"])
-            if smpl["lang"] == "en":
-                print(
-                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.en_fine_tuned_model_name_or_path}")
+            lang = smpl.get("lang", "")
 
-                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.en_fine_tuned_model_name_or_path,
-                                                          add_bos_token=True, trust_remote_code=True)
-                tokenizer.pad_token = tokenizer.eos_token
-                tokenizer.pad_token_id = tokenizer.eos_token_id
-
-                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.en_fine_tuned_model_name_or_path)
-                return peft_model, tokenizer
-            elif smpl["lang"] == "ru":
-                print(
-                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.ru_fine_tuned_model_name_or_path}")
-
-                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.ru_fine_tuned_model_name_or_path,
-                                                          add_bos_token=True, trust_remote_code=True)
-                tokenizer.pad_token = tokenizer.eos_token
-                tokenizer.pad_token_id = tokenizer.eos_token_id
-
-                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.ru_fine_tuned_model_name_or_path)
-                return peft_model, tokenizer
-            elif smpl["lang"] == "zh":
-                print(
-                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.zh_fine_tuned_model_name_or_path}")
-
-                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.zh_fine_tuned_model_name_or_path,
-                                                          add_bos_token=True, trust_remote_code=True)
-                tokenizer.pad_token = tokenizer.eos_token
-                tokenizer.pad_token_id = tokenizer.eos_token_id
-
-                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.zh_fine_tuned_model_name_or_path)
-                return peft_model, tokenizer
+            if lang == "en":
+                model_name_or_path = ModelArguments.en_fine_tuned_model_name_or_path
+            elif lang == "ru":
+                model_name_or_path = ModelArguments.ru_fine_tuned_model_name_or_path_final
             else:
-                print(
-                    f"the given sample is {smpl['lang']} and the loaded model is {ModelArguments.fine_tuned_model_name_or_path}")
+                model_name_or_path = ModelArguments.fine_tuned_model_name_or_path
 
-                tokenizer = AutoTokenizer.from_pretrained(ModelArguments.without_fine_tuned_model_name_or_path,
-                                                          add_bos_token=True, trust_remote_code=True)
-                tokenizer.pad_token = tokenizer.eos_token
-                tokenizer.pad_token_id = tokenizer.eos_token_id
+            print(f"the given sample is {lang} and the loaded model is {model_name_or_path}")
 
-                peft_model = PeftModel.from_pretrained(base_model, ModelArguments.fine_tuned_model_name_or_path)
-                return peft_model, tokenizer
+            tokenizer = self.setup_tokenizer(model_name_or_path)
+            peft_model = PeftModel.from_pretrained(base_model, model_name_or_path)
+
+            # Additional operations if multiple GPUs are available
+            if torch.cuda.device_count() > 1:
+                peft_model.is_parallelizable = True
+                peft_model.model_parallel = True
+
+            return peft_model, tokenizer
+
+        # Default return if none of the conditions are met
+        return None, None
 
     def predict(self, peft_model, tokenizer):
         """
