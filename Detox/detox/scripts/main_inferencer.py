@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 # Create a file handler
-handler = RotatingFileHandler('../../logs/training.log', maxBytes=1000000, backupCount=1)
+handler = RotatingFileHandler('training.log', maxBytes=1000000, backupCount=1)
 handler.setLevel(logging.INFO)
 
 # Create a logging format
@@ -35,24 +35,22 @@ if __name__ == "__main__":
     ARGS = CONFIG_CLASS.get_config()
     set_seed(ARGS.seed)
     # --------------------------------------------- Load Data -----------------------------------------------
-    test_data_dir = "/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Processed/test/"
-    dev_data_dir = "/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Processed/dev"
-    DEV_DATA = jload(os.path.join(test_data_dir, "inputs_multilingual_test.json"))
-    DEV_DATA_ZH = [json_data for json_data in DEV_DATA if json_data.get('lang') == 'en']
-    # DEV_DATA_ZH = [json_data for json_data in DEV_DATA if
-    #                json_data.get('lang') == 'ru' or json_data.get('lang') == 'en']
-    print(DEV_DATA_ZH)
-    logging.warning("\n Dev Data length is: {}".format(len(DEV_DATA_ZH)))
-    logging.warning("creating the formatted data")
-    logging.warning("\n Train Data sample: {}".format(DEV_DATA_ZH[1]))
-    logging.warning("\n Train Data sample: {}".format(DEV_DATA_ZH[1]))
+    df = pd.read_csv(
+        '/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Processed/test/sample_submission_test_en.tsv', sep="\t")
+    DEV_DATA_EN = df[df['lang0'] == 'hi']
+    DEV_DATA_EN = DEV_DATA_EN.to_dict(orient='records')
+    print("\n Dev Data type is: {}".format(type(DEV_DATA_EN)))
+    print("\n Dev Data sample: {}".format(DEV_DATA_EN[1]))
+    logging.warning("\n Dev Data length is: {}".format(len(DEV_DATA_EN)))
+    logging.warning("\n Dev Data sample: {}".format(DEV_DATA_EN[1]))
     print("***" * 10)
     # --------------------------------------------- Create Prompt -----------------------------------------------
-    instructed_DEV_DATA = generate_prompt(DEV_DATA_ZH, mode="test", use_ppo=False)
+    instructed_DEV_DATA = generate_prompt(DEV_DATA_EN, mode="test", use_ppo=False)
+    logging.warning("\n  Dev prompted Data sample is: {}".format((instructed_DEV_DATA[0])))
     instructed_DEV_DATA = Dataset.from_list(instructed_DEV_DATA)
     logging.warning("\n Dev prompted Data length is: {}".format(len(instructed_DEV_DATA)))
-    # logging.warning("\n  Dev prompted Data sample is: {}".format((instructed_DEV_DATA[0])))
-    logging.warning(f" {len(DEV_DATA_ZH)} is dev data len...")
+    logging.warning("\n  Dev prompted Data sample is: {}".format((instructed_DEV_DATA[0])))
+    logging.warning(f" {len(DEV_DATA_EN)} is dev data len...")
     print("***" * 10)
     print("model_name_or_path", ModelArguments.model_name_or_path)
 
