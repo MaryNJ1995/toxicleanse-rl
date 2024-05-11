@@ -84,17 +84,21 @@ class PostProcess:
 
 
 class Predictor:
+    """A class to make predictions using a fine-tuned language model."""
+
     def __init__(self, args, instructed_data, main_data):
         """
+        Initializes the Predictor object.
 
         Args:
-            args:
-            instructed_data:
-            main_data:
+            args: Arguments.
+            instructed_data (list): List of dictionaries containing instruction data.
+            main_data (list): List of dictionaries containing main data.
         """
         self.args = args
         self.instructed_data = instructed_data
         self.main_data = main_data
+        self.logger = logging.getLogger(__name__)
         pass
 
     def load_finetuned_model(self):
