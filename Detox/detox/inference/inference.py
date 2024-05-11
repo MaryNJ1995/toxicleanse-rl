@@ -118,6 +118,13 @@ class Predictor:
         return tokenizer
 
     def load_finetuned_model(self):
+        """
+        Loads the fine-tuned model based on language.
+
+        Returns:
+            Tuple[PeftModel, AutoTokenizer]: The loaded model and tokenizer.
+        """
+        # Setup base model
         lm_loader = LanguageModelLoader(ModelArguments.model_name_or_path, self.args.mode[1], self.args,
                                         self.instructed_data, self.instructed_data,
                                         ModelArguments.en_fine_tuned_model_name_or_path)
