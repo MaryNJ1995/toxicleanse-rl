@@ -101,6 +101,22 @@ class Predictor:
         self.logger = logging.getLogger(__name__)
         pass
 
+    @staticmethod
+    def setup_tokenizer(model_name_or_path):
+        """
+        Sets up the tokenizer for the provided model.
+
+        Args:
+            model_name_or_path (str): Model name or path.
+
+        Returns:
+            AutoTokenizer: The configured tokenizer.
+        """
+        tokenizer = AutoTokenizer.from_pretrained(model_name_or_path, add_bos_token=True, trust_remote_code=True)
+        tokenizer.pad_token = tokenizer.eos_token
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+        return tokenizer
+
     def load_finetuned_model(self):
         lm_loader = LanguageModelLoader(ModelArguments.model_name_or_path, self.args.mode[1], self.args,
                                         self.instructed_data, self.instructed_data,
