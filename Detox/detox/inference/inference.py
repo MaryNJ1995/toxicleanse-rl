@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-
+import logging
 import re
 
 import regex
@@ -54,13 +54,14 @@ class PostProcess:
 
     def final_process(self):
         """
+        Executes the final processing steps.
 
         Returns:
-
+            str: The processed sample.
         """
         filtered_text = self.ignore_initial_text()
         # extracted = self.raw_extract(filtered_text)
-        extracted = self.extract_response_from_output(filtered_text)
+        extracted = self.extract_processed_sample()
         return extracted
 
 
