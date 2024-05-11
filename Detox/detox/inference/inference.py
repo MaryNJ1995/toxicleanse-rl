@@ -37,31 +37,16 @@ class PostProcess:
         filtered_output = self.generated_sample.replace(self.text_to_ignore, '')
         return "### Detoxified:" + filtered_output
 
-    def extract_response_from_output(self, filtered_text):
-
+    @staticmethod
+    def raw_extract(to_be_filtered):
         """
-
-        r'### Response:(?:[^#]+|(?R))*### End'
-
-        :param filtered_text:
-        :return:
-        """
-        pattern = r'### Detoxified:(.*?)### End'
-        matched = regex.search(pattern, filtered_text, flags=regex.DOTALL)
-        if not matched:
-            print("The list is empty")
-        else:
-            matched_text = matched.group(1).strip()
-            return matched_text  # extracted_templates = " ".join(extracted_templates)  # cleaned_text = extracted_templates.replace('### Detoxified:', '').replace('### End', '').strip()  # return cleaned_text
-
-    def raw_extract(self, to_be_filtered):
-        """
+        Performs raw extraction from the text to be filtered.
 
         Args:
-            to_be_filtered:
+            to_be_filtered (str): The text to be filtered.
 
         Returns:
-
+            str: The extracted text.
         """
         detoxified_sentence = regex.search(r'### Detoxified:\s*(.*?)(?=\n)', to_be_filtered).group(1)
 
