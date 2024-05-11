@@ -13,15 +13,26 @@ from detox.config.config import ModelArguments
 
 
 class PostProcess:
-    def __init__(self, generated_sample, text_to_ignore):
+    """A class to post-process generated samples."""
+
+    def __init__(self, args, generated_sample, text_to_ignore):
+        """
+        Initializes the PostProcess object.
+
+        Args:
+            generated_sample (str): The generated sample text.
+            text_to_ignore (str): The text to be ignored during processing.
+        """
         self.generated_sample = generated_sample
         self.text_to_ignore = text_to_ignore
+        self.args = args
 
     def ignore_initial_text(self):
         """
+        Removes initial text to be ignored from the generated sample.
 
         Returns:
-
+            str: The filtered output with ignored text removed.
         """
         filtered_output = self.generated_sample.replace(self.text_to_ignore, '')
         return "### Detoxified:" + filtered_output
