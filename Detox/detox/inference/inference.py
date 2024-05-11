@@ -191,3 +191,37 @@ class Predictor:
         print(final_list)
 
         return final_list
+
+    def predict_batch(self, peft_model, tokenizer):
+        """
+        Generates predictions in batches using the provided model and tokenizer.
+
+        Args:
+            peft_model (PeftModel): The pre-trained language model.
+            tokenizer (): The tokenizer for tokenizing input text.
+
+        Returns:
+            list: List of dictionaries containing predictions.
+        """
+        peft_model.eval()
+        final_list = list()
+        for sample, smpl in tqdm(zip(self.instructed_data, self.main_data)):
+            config = {"max_new_tokens": len(tokenizer.encode(sample["instruction"])) + len(
+                tokenizer.encode(smpl['toxic_sentence'])), "repetition_penalty": 1}
+            input_instructions = [sample["instruction"]]
+            token_samples = tokenizer(input_instructions, padding=True, return_tensors="pt", truncation=True).to(
+                "cuda:0")
+
+            # Generate outputs in batches
+            for i in range(0, len(token_samples["input_ids"]), self.args.batch_size):
+                batch_inputs = {k: v[i:i + self.args.batch_size] for k, v in token_samples.items()}
+                with torch.no_grad():
+                    model_output = peft_model.generate(**batch_inputs, **config, pad_token_id=tokenizer.eos_token_id)
+                    results = [tokenizer.decode(gen, skip_special_tokens=True) for gen in model_output]
+                    pro_ins = PostProcess(self.args, results[0], self.instructed_data[0])
+                    processed_sample = pro_ins.extract_processed_sample()
+                    final_list.append({"input": smpl["toxic_sentence"], "prediction": processed_sample,
+                                       "reference": smpl['neutral_sentence']})
+
+        print(final_list)
+        return final_list
