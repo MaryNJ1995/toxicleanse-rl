@@ -36,7 +36,7 @@ class BaseConfig:
 
         self.parser.add_argument("--num_train_epochs", type=int, default=20)
 
-        self.parser.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu")
+        self.parser.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
 
         self.parser.add_argument("--per_device_train_batch_size", type=int, default=16)
         self.parser.add_argument("--ppo_batch_size", type=int, default=4)
@@ -106,6 +106,8 @@ class BaseConfig:
         self.parser.add_argument("--warmup_ratio", type=float,
                                  help="steps for linear warmup from 0 " "to learning_rate", default=0.03, )
         self.parser.add_argument("--lr_scheduler_type", type=str, default="cosine")
+        self.parser.add_argument("--pattern", type=str, default=r"### Detoxified:\s*(.+?)\s*### End")
+        self.parser.add_argument("--raw_pattern", type=str, default=r"#+\s*Detoxified:\s*(.+?)#+\s*End")
 
     def add_path(self) -> None:
         self.parser.add_argument("--raw_data_path", type=str, default=Path(__file__).parents[2].__str__() + "/data/Raw")
@@ -135,13 +137,18 @@ class ModelArguments:
     ZEP = "/mnt/disk2/LanguageModels/zephyr-7b-beta"
     LLAMA2_13 = "/mnt/disk2/LanguageModels/llama-2-13b"
     LAMA3 = "/mnt/disk2/LanguageModels/LLama3"
+    LAMA3_INS = "/mnt/disk2/LanguageModels/Llama3_8B_Instruct"
+    runner_model_name_or_path: Optional[str] = field(default=LAMA3)
+    runner_tokenizer_name_or_path: Optional[str] = field(default=LAMA3)
     model_name_or_path: Optional[str] = field(default=MISTRALT5)
     tokenizer_name_or_path: Optional[str] = field(default=MISTRALT5)
     ppo_fine_tuned_name_or_path: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/PPO/")
     fine_tuned_model_name_or_path: Optional[str] = field(
 
-        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_all")
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple")
+    ru_fine_tuned_model_name_or_path_final: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_final_ru")
     en_fine_tuned_model_name_or_path: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple")
     en_fine_tuned_model_name_or_path2: Optional[str] = field(
@@ -154,6 +161,8 @@ class ModelArguments:
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_ru2")
     without_fine_tuned_model_name_or_path: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_without")
+    en_fine_tuned_model_name_or_path_final: Optional[str] = field(
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_final")
 
     # mistral_simple, Lama3
 
