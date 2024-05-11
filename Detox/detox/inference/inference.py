@@ -64,6 +64,24 @@ class PostProcess:
         extracted = self.extract_processed_sample()
         return extracted
 
+    def extract_processed_sample(self):
+        """
+          Extracts the processed sample from the generated text.
+
+          Args:
+          Returns:
+              str: The processed sample.
+          """
+        match = re.search(self.args.pattern, self.generated_sample, re.DOTALL)
+
+        if match:
+            processed_sample = match.group(1).strip()
+        else:
+            matched = re.search(self.args.pattern_raw, self.generated_sample, flags=re.DOTALL)
+            processed_sample = matched.group(1).strip() if matched else self.generated_sample
+
+        return processed_sample.replace(".", "").replace("### End", "").replace("### Detoxified:", "")
+
 
 class Predictor:
     def __init__(self, args, instructed_data, main_data):
