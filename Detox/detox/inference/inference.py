@@ -159,10 +159,16 @@ class Predictor:
 
     def predict(self, peft_model, tokenizer):
         """
+        Generates predictions using the provided model and tokenizer.
+
+        Args:
+            peft_model (PeftModel): The pre-trained language model.
+            tokenizer (): The tokenizer for tokenizing input text.
 
         Returns:
-
+            list: List of dictionaries containing predictions.
         """
+
         peft_model.eval()
         final_list = list()
 
