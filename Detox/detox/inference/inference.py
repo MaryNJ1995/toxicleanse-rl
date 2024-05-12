@@ -77,7 +77,7 @@ class PostProcess:
         if match:
             processed_sample = match.group(1).strip()
         else:
-            matched = re.search(self.args.pattern_raw, self.generated_sample, flags=re.DOTALL)
+            matched = re.search(self.args.raw_pattern, self.generated_sample, flags=re.DOTALL)
             processed_sample = matched.group(1).strip() if matched else self.generated_sample
 
         return processed_sample.replace(".", "").replace("### End", "").replace("### Detoxified:", "")
