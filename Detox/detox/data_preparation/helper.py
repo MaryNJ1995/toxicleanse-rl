@@ -2,7 +2,29 @@ import csv
 import json
 import re
 
+import pandas as pd
 from datasets import load_dataset
+
+
+def del_toxic_phrases(given_dataset):
+    """
+    Delete toxic phrases in datasets
+
+    Args:
+        given_dataset (Dataset): the database
+
+    Returns:
+        Dataframe
+    """
+    dfs = []
+    # Iterate over languages
+    for lang in given_dataset.keys():
+        lang_dataset = given_dataset[lang]
+        lang_texts = lang_dataset['text']
+        lang_df = pd.DataFrame({'Text': lang_texts, 'Language': lang})
+        dfs.append(lang_df)
+    final_df = pd.concat(dfs, ignore_index=True)
+    return final_df
 
 
 def convert_tsv_to_json(tsv_file_path):
