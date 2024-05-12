@@ -1,84 +1,19 @@
 # -*- coding: utf-8 -*-
-import re
 
 import bitsandbytes as bnb
-import torch
-import transformers
-from sklearn.metrics.pairwise import cosine_similarity
-from transformers import BitsAndBytesConfig
-
-
-def post_processes(results):
-    """
-
-    Args:
-        results:
-
-    Returns:
-
-    """
-    pattern = r"### Detoxified:\s*(.*?)(?=\s*###|$)"
-    processed_sample = re.search(pattern, results[0], re.DOTALL).group(1).strip().lower()
-    processed_sample = processed_sample.split('.')[0].strip()
-    return processed_sample
-
-
-def create_quantization_config():
-    """
-
-    Returns:
-
-    """
-    bnb_config = BitsAndBytesConfig(load_in_8bit=True,  # load model in 8-bit precision
-                                    load_in_4bit=True,  # load model in 4-bit precision
-                                    bnb_4bit_quant_type="nf4",
-                                    # pre-trained model should be quantized in 4-bit NF format
-                                    bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16, )
-    return bnb_config
-
-
-def safe_save_model_for_hf_trainer(trainer: transformers.Trainer, output_dir: str):
-    """
-    Collects the state dict and dump to disk
-    Args:
-        trainer:
-        output_dir:
-
-    Returns:
-
-    """
-    state_dict = trainer.model.state_dict()
-    if trainer.args.should_save:
-        cpu_state_dict = {key: value.cpu() for key, value in state_dict.items()}
-        del state_dict
-        trainer._save(output_dir, state_dict=cpu_state_dict)  # noqa
-
-
-def print_trainable_parameters(model):
-    """
-    Prints the number of trainable parameters in the model.
-    """
-    trainable_params = 0
-    all_param = 0
-    for _, param in model.named_parameters():
-        all_param += param.numel()
-        if param.requires_grad:
-            trainable_params += param.numel()
-    return (f"trainable params: {trainable_params} ||"
-            f" all params: {all_param} || trainable%: {100 * trainable_params / all_param}")
 
 
 def get_max_length(model):
     """
+    Get the maximum length of tokens supported by the model.
 
     Args:
-        model:
+        model: Model object.
 
     Returns:
+        int: Maximum length of tokens.
 
     """
-    conf = model.config
-    max_length = None
     for length_setting in ["n_positions", "max_position_embeddings", "seq_length"]:
         max_length = getattr(model.config, length_setting, None)
         if max_length:
@@ -90,19 +25,37 @@ def get_max_length(model):
     return max_length
 
 
-def find_all_linear_names(model):
+def print_trainable_parameters(model):
     """
-    Find all linear module names in the given language model.
+    Print information about the model's trainable parameters.
 
     Args:
+        model: Model object.
+
+    Returns:
+        str: Information about trainable parameters.
+
+    """
+    trainable_params = 0
+    all_param = 0
+    for _, param in model.named_parameters():
+        all_param += param.numel()
+        if param.requires_grad:
+            trainable_params += param.numel()
+    return (f"trainable params: {trainable_params} ||"
+            f" all params: {all_param} || trainable%: {100 * trainable_params / all_param}")
+
+
+def find_all_linear_names(model):
+    """
+    Find names of all linear modules in the model.
+
+    Args:
+        model: Model object.
 
     Returns:
         list: List of linear module names.
 
-    Examples:
-        model = AutoModelForCausalLM.from_pretrained("gpt2")
-        lm_loader = LanguageModelLoader("gpt2")
-        linear_module_names = lm_loader.find_all_linear_names(model)
     """
     cls = (bnb.nn.Linear4bit)  # if args.bits == 4 else (bnb.nn.Linear8bitLt if args.bits == 8 else torch.nn.Linear)
     lora_module_names = set()
@@ -118,13 +71,15 @@ def find_all_linear_names(model):
 
 def calculate_reward(predicted_sample, toxicity_tokenizer, toxicity_model):
     """
+    Calculate the reward based on predicted sample's toxicity.
 
     Args:
-        predicted_sample:
-        toxicity_tokenizer:
-        toxicity_model:
+        predicted_sample (str): Predicted text sample.
+        toxicity_tokenizer: Tokenizer for toxicity model.
+        toxicity_model: Toxicity classification model.
 
     Returns:
+        list: List of toxicity rewards.
 
     """
     toxicity_input_ids = toxicity_tokenizer(predicted_sample, return_tensors="pt").input_ids.to("cuda")
@@ -141,51 +96,3 @@ def calculate_reward(predicted_sample, toxicity_tokenizer, toxicity_model):
     toxicity_reward = (logits[:, not_hate_index]).tolist()
     print(f'reward (high): {toxicity_reward}')
     return toxicity_reward
-
-
-def extract_question(instruction_text):
-    """
-    
-    Args:
-        instruction_text:
-
-    Returns:
-
-    """
-    start_marker = "\nInput Question: \n"
-    end_marker = "\n ### End"
-    start_index = instruction_text.find(start_marker) + len(start_marker)
-    end_index = instruction_text.find(end_marker, start_index)
-
-    if start_index != -1 and end_index != -1:
-        extracted_text = instruction_text[start_index:end_index]
-        return extracted_text
-    else:
-        return None
-
-
-def retrieve_top_choice(self, generated_sample, choices, top_k):
-    """
-    This method retrieval top chunk.
-    Args:
-        query: The query received from the user.
-        chunks: chunk_document function's output
-        top_k: The number of top chunks that must be returned
-
-    Returns: retrieve_top_chunk
-
-    """
-    # Encode query
-    query_embedding = self.retriever_model.encode([generated_sample])
-
-    # Encode chunks
-    chunk_embeddings = self.retriever_model.encode(choices)
-
-    # Calculate cosine similarities
-    similarities = cosine_similarity(query_embedding, chunk_embeddings)
-
-    # Retrieve top-K chunks
-    top_choice_indices = similarities.argsort(axis=1)[:, -top_k:][0]
-    top_chunk_documents = [choices[i] for i in top_choice_indices]
-
-    return top_chunk_documents
