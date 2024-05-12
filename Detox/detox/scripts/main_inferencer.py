@@ -62,7 +62,7 @@ if __name__ == "__main__":
                     index=False)
     FINAL_DF.to_csv("/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/data/Processed/test/hi_test_en_out.csv",
                     index=False)
-    EVAL_INS = Evaluation(ARGS, FINAL_DF,
-                          os.path.join(ModelArguments.en_fine_tuned_model_name_or_path_final, "hi_test_out33.json"))
-    EVAL_INS.main()
+    # EVAL_INS = Evaluation(ARGS, FINAL_DF,
+    #                       os.path.join(ModelArguments.en_fine_tuned_model_name_or_path_final, "hi_test_out33.json"))
+    # EVAL_INS.main()
     print("Out df is saved")

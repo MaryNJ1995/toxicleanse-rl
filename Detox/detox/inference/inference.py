@@ -92,7 +92,7 @@ class Predictor:
 
         Args:
             args: Arguments.
-            instructed_data (list): List of dictionaries containing instruction data.
+            instructed_data (): List of dictionaries containing instruction data.
             main_data (list): List of dictionaries containing main data.
         """
         self.args = args
