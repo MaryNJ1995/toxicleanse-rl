@@ -52,8 +52,8 @@ if __name__ == "__main__":
     # --------------------------------------------- Load model -----------------------------------------------
     # Create an instance of LanguageModelLoader
     mode = "train"
-    print("model_name_or_path", ModelArguments.model_name_or_path)
-    lm_loader = LanguageModelLoader(ModelArguments.model_name_or_path, mode, ARGS, instructed_TRAIN_DATA,
+    print("model_name_or_path", ModelArguments.runner_model_name_or_path)
+    lm_loader = LanguageModelLoader(ModelArguments.runner_model_name_or_path, mode, ARGS, instructed_TRAIN_DATA,
                                     instructed_DEV_DATA,  ModelArguments.en_fine_tuned_model_name_or_path2)
     # --------------------------------------------- Run model -----------------------------------------------
     lm_loader.forward()
