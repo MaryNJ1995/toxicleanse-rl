@@ -163,4 +163,4 @@ cython_debug/
 /logs
 /results
 /logs/detox2
-.idea
+/.idea
