@@ -1,17 +1,18 @@
 # -*- coding: utf-8 -*-
+from typing import Tuple
+
 import bitsandbytes as bnb
 import torch
 import transformers
 from datasets.utils.logging import set_verbosity_info
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training, PeftModel
-from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig)
+from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, PreTrainedModel, PreTrainedTokenizer)
 from transformers import (LlamaTokenizer)
 from trl import SFTTrainer, AutoModelForCausalLMWithValueHead
 from trl import create_reference_model
 
 from detox.config.config import ModelArguments
 from detox.models.helper import print_trainable_parameters
-from logs.base_ppo import device
 
 
 class LanguageModelLoader:
@@ -25,6 +26,15 @@ class LanguageModelLoader:
         # self.accelerator = accelerator
         self.model, self.tokenizer = self.setup_model()
         self.out_dir = out_dir
+        self.num_evaluate_steps = int(
+            len(self.train_data) / (self.arg.per_device_train_batch_size * self.arg.gradient_accumulation_steps))
+        self.model_args = transformers.TrainingArguments(per_device_train_batch_size=6, gradient_accumulation_steps=4,
+                                                         learning_rate=5e-5, lr_scheduler_type="cosine", max_steps=200,
+                                                         save_strategy="no", logging_steps=self.arg.logging_steps,
+                                                         output_dir=ModelArguments.fine_tuned_model_name_or_path,
+                                                         num_train_epochs=12, optim="paged_adamw_32bit",
+                                                         warmup_steps=100, bf16=False, report_to="tensorboard",
+                                                         load_best_model_at_end=True, save_total_limit=2)
 
     @staticmethod
     def create_bnb_config():
@@ -115,50 +125,34 @@ class LanguageModelLoader:
         #        lora_module_names.remove('lm_head')
         return list(lora_module_names)
 
-    def setup_model(self):
+    def setup_model(self) -> Tuple[PreTrainedModel, PreTrainedTokenizer]:
         """
         Loads a pre-trained language model and tokenizer with specified configurations.
 
-        Args:
-            arg (Namespace): An object containing special token values such as 'pad_token', 'eos_token',
-                            'bos_token', and 'unk_token'.
-
         Returns:
             Tuple: A tuple containing the loaded language model (AutoModelForCausalLM) and tokenizer (AutoTokenizer).
-
+            Tuple[PreTrainedModel, PreTrainedTokenizer]: model and tokenizer
         Raises:
             SomeException: Description of the exception, if any.
 
         Examples:
             arg = Namespace(pad_token="[PAD]", eos_token="[EOS]", bos_token="[BOS]", unk_token="[UNK]")
-            model_name = "gpt2"
+            model_name = "ex: gpt2"
             bnb_config = QuantizationConfig(...)
             model, tokenizer = setup_model(arg, model_name, bnb_config)
         """
-        # parser = transformers.HfArgumentParser((ModelArguments, DataArguments, TrainingArguments))
-        # model_args, data_args, training_args = parser.parse_args_into_dataclasses()
-        num_evaluate_steps = int(
-            len(self.train_data) / (self.arg.per_device_train_batch_size * self.arg.gradient_accumulation_steps))
-        print("%%%%num_evaluate_steps:%%%%", num_evaluate_steps)
-        self.model_args = transformers.TrainingArguments(per_device_train_batch_size=6, gradient_accumulation_steps=4,
-                                                         learning_rate=5e-5, lr_scheduler_type="cosine", max_steps=200,
-                                                         save_strategy="no", logging_steps=self.arg.logging_steps,
-                                                         output_dir=ModelArguments.fine_tuned_model_name_or_path,
-                                                         num_train_epochs=12, optim="paged_adamw_32bit",
-                                                         warmup_steps=100, bf16=False, report_to="tensorboard",
-                                                         load_best_model_at_end=True, save_total_limit=2)
-        n_gpus = torch.cuda.device_count()
 
-        # configuration = MistralConfig()
-        model = AutoModelForCausalLM.from_pretrained(self.model_name,  # config=configuration,
-                                                     quantization_config=self.create_bnb_config(), device_map="auto",
-                                                     torch_dtype=torch.bfloat16,  # '':torch.cuda.current_device()}
-                                                     load_in_8bit=True, use_flash_attention_2=False, )  # .to(device)
+        model = AutoModelForCausalLM.from_pretrained(self.model_name, quantization_config=self.create_bnb_config(),
+                                                     device_map="auto", torch_dtype=torch.bfloat16, load_in_8bit=True,
+                                                     use_flash_attention_2=False, )
         model.config.use_cache = False
+        if torch.cuda.device_count() > 1:
+            model.is_parallelizable = True
+            model.model_parallel = True
+
         if "lama" in self.model_name:
             tokenizer = LlamaTokenizer.from_pretrained(self.model_name)
             print("Model is LAMA based LM!!!!!")
-            # required for llama
             tokenizer.add_special_tokens(
                 {"eos_token": "</s>", "bos_token": "</s>", "unk_token": "</s>", "pad_token": "[PAD]", })
         else:
@@ -166,66 +160,8 @@ class LanguageModelLoader:
             if getattr(tokenizer, "pad_token", None) is None:
                 tokenizer.pad_token = tokenizer.eos_token
                 tokenizer.pad_token_id = tokenizer.eos_token_id
-        # tokenizer = AutoTokenizer.from_pretrained(self.model_name, trust_remote_code=True)
-        if self.mode == "train":
-            if tokenizer.pad_token is None:
-                self.smart_tokenizer_and_embedding_resize(special_tokens_dict=dict(pad_token="[PAD]"),
-                                                          tokenizer=tokenizer, model=model, )
 
-            special_tokens_dict = {}
-            special_tokens = ["pad_token", "eos_token", "bos_token", "unk_token"]
-            for token in special_tokens:
-                if getattr(tokenizer, f"{token}") is None:
-                    special_tokens_dict[token] = getattr(self.arg, token)
-            if "llama" in self.model_name:
-                tokenizer.add_special_tokens({"eos_token": self.arg.eos_token, "bos_token": self.arg.eos_token,
-                                              "unk_token": self.arg.eos_token, })
-            tokenizer.pad_token = tokenizer.eos_token
-            tokenizer.pad_token_id = tokenizer.eos_token_id
-            model.config.pad_token_id = tokenizer.pad_token_id
-            tokenizer.padding_side = "right"  # Fix weird overflow issue with fp16 training
-
-            if torch.cuda.device_count() > 1:
-                model.is_parallelizable = True
-                model.model_parallel = True
-            return model, tokenizer
-        else:
-            return model, tokenizer  ### Response:  their same man.  ### End.
-
-    @staticmethod
-    def smart_tokenizer_and_embedding_resize(special_tokens_dict: {}, tokenizer: transformers.PreTrainedTokenizer,
-                                             model: transformers.PreTrainedModel, ):
-        """
-        Resize tokenizer and embedding.
-
-        Note: This is the unoptimized version that may make your embedding size not be divisible by 64.
-        Args:
-            special_tokens_dict:
-            tokenizer:
-            model:
-
-        Returns:
-
-        """
-        num_new_tokens = tokenizer.add_special_tokens(special_tokens_dict)
-        model.resize_token_embeddings(len(tokenizer))
-        for param in model.parameters():
-            param.requires_grad = False  # freeze the model - train adapters later
-            if param.ndim == 1:
-                # cast the small parameters (e.g. layernorm) to fp32 for stability
-                param.data = param.data.to(torch.float32)
-
-        model.gradient_checkpointing_enable()  # reduce number of stored activations
-        model.enable_input_require_grads()
-        if num_new_tokens > 0:
-            input_embeddings = model.get_input_embeddings().weight.data
-            output_embeddings = model.get_output_embeddings().weight.data
-
-            input_embeddings_avg = input_embeddings[:-num_new_tokens].mean(dim=0, keepdim=True)
-            output_embeddings_avg = output_embeddings[:-num_new_tokens].mean(dim=0, keepdim=True)
-
-            input_embeddings[-num_new_tokens:] = input_embeddings_avg
-            output_embeddings[-num_new_tokens:] = output_embeddings_avg
+        return model, tokenizer
 
     def forward(self):
         """
@@ -309,8 +245,7 @@ class LanguageModelLoaderPPO:
             lm_loader = LanguageModelLoader("gpt2")
             peft_config = lm_loader.create_peft_config(model)
         """
-        config = LoraConfig(r=32,  # Rank
-                            lora_alpha=32, target_modules=["q", "v"], lora_dropout=0.05, bias="none",
+        config = LoraConfig(r=32, lora_alpha=32, target_modules=["q", "v"], lora_dropout=0.05, bias="none",
                             task_type="CAUSAL_LM")
 
         return config
@@ -318,10 +253,6 @@ class LanguageModelLoaderPPO:
     def setup_model(self):
         """
         Loads a pre-trained language model and tokenizer with specified configurations.
-
-        Args:
-            arg (Namespace): An object containing special token values such as 'pad_token', 'eos_token',
-                            'bos_token', and 'unk_token'.
 
         Returns:
             Tuple: A tuple containing the loaded language model (AutoModelForCausalLM) and tokenizer (AutoTokenizer).
@@ -335,9 +266,6 @@ class LanguageModelLoaderPPO:
             bnb_config = QuantizationConfig(...)
             model, tokenizer = setup_model(arg, model_name, bnb_config)
         """
-        num_evaluate_steps = int(
-            self.data_len / (self.arg.per_device_train_batch_size * self.arg.gradient_accumulation_steps))
-        print("%%%%num_evaluate_steps:%%%%", num_evaluate_steps)
         self.model_args = transformers.TrainingArguments(per_device_train_batch_size=6, gradient_accumulation_steps=4,
                                                          learning_rate=5e-5, lr_scheduler_type="cosine", max_steps=200,
                                                          save_strategy="no", logging_steps=self.arg.logging_steps,
@@ -359,19 +287,14 @@ class LanguageModelLoaderPPO:
         # Create PEFT configuration
         lora_config = self.create_peft_config()
         peft_model = PeftModel.from_pretrained(model, ModelArguments.fine_tuned_model_name_or_path,
-                                               lora_config=lora_config, torch_dtype=torch.bfloat16, device_map=device,
-                                               is_trainable=True)
+                                               lora_config=lora_config, torch_dtype=torch.bfloat16,
+                                               device_map=self.arg.device, is_trainable=True)
         print(f'PEFT model parameters to be updated:\n{print_trainable_parameters(peft_model)}\n')
         ppo_model = AutoModelForCausalLMWithValueHead.from_pretrained(peft_model, torch_dtype=torch.bfloat16,
                                                                       is_trainable=True)
-
-        print(
-            f'PPO model parameters to be updated (ValueHead + 769 params):\n{print_trainable_parameters(ppo_model)}\n')
-        print(ppo_model.v_head)
         print(
             f'PPO model parameters to be updated (ValueHead + 769 params):\n{print_trainable_parameters(ppo_model)}\n')
         print(ppo_model.v_head)
         ref_model = create_reference_model(ppo_model)
-
         print(f'Reference model parameters to be updated:\n{print_trainable_parameters(ref_model)}\n')
         return model, tokenizer, peft_model, ppo_model, ref_model
