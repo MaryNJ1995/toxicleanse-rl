@@ -1,8 +1,8 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from Detox.detox import LanguageModelLoader
-from Detox.detox.config.config import ModelArguments, BaseConfig
+from detox import LanguageModelLoader
+from detox.config.config import ModelArguments, BaseConfig
 
 # Load your Excel file
 df = pd.read_excel('SPV2-train.xlsx')
