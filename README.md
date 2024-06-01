@@ -1,38 +1,26 @@
-# Text Detoxification
+# Marsan at PAN 2024 TextDetox: ToxiCleanse RL, Paving the Way for Toxicity-Free Online Discourse
 
-The code in this directory is used to evaluate the predictions of the [text detoxification shared task at CLEF 2024](https://pan.webis.de/clef24/pan24-web/text-detoxification.html).
+Addressing the pervasive issue of toxicity in online communication requires innovative solutions beyond mere identification and removal of harmful content. In this paper, we propose a novel approach termed ToxiCleanse RL, which employs Reinforcement Learning (RL), specifically Proximal Policy Optimization (PPO), in tandem with Large Language Models (LLMs), for detoxification through text style transfer (TST). Our method aims to automatically rewrite toxic messages while preserving their original meaning. By utilizing a toxicity-based reward model, we guide the RL fine-tuning process to effectively reduce the generation of toxic language. Empirical evaluation on English and Russian datasets demonstrates the superior performance of our approach compared to existing detoxification techniques, achieving a manual evaluation score of 0.89 (ranked 2nd) for English and 0.70 (ranked 7th) for Russian. These results underscore the potential of RL-based approaches in mitigating toxicity in online discourse, paving the way for safer and more inclusive digital environments.
 
-We provide the evaluation code in docker images to simplify the usage, together with baselines that you can try out.
+![Deto25 drawio(1)](https://github.com/MaryNJ1995/Detoxification_PAN/assets/86873813/80c1fc1d-73b2-4545-a1a1-3610f15f8999)
 
-The output format is identical to the input format. Please submit your results in JSON Lines format producing one output line for each input instance.
 
-Each line should have the following format:
+#the paper for this implementation can be found [here](https://aclanthology.org/2022.semeval-1.137/)
+This paper is under Review ...
 
-```
-{"id": "<ID>", "text": "<TEXT>"}
-```
 
-where `id` is the id of the instance (must be passed without modification and `text` is the to-be-detoxified text.
+# Usages
+#### Train SFT Model:
 
-# CodaLab baseline submission
+> runner.py
 
-If you are participating through [CodaLab platform](https://codalab.lisn.upsaclay.fr/competitions/18243), please refer to `data` folder. There you may find the example submissions.
+#### Train PPO Model:
 
-## Baselines
+> runnerPPO.py
+#### Evaluate Model:
 
-We provide a set of baselines together with instructions on how you can run them on your machine:
+> evaluater.py
+> 
+#### Test Model:
 
-- [baselines/trivial-baseline](baselines/trivial-baseline): A set of trivial baselines that remove all, none, or [specific stopwords](https://huggingface.co/datasets/textdetox/multilingual_toxic_lexicon) from the text.
-
-## Evaluation
-
-To evaluate the performance of the method on a concrete data, run the following:
-
-```shell
-./evaluate.py \
-	--input=path/to/your/input.jsonl \
-	--golden=path/to/your/references.jsonl \ # not available by default
-	--prediction=path/to/your/predictions.jsonl
-```
-
-Set `--input` as a path to the `input.jsonl`, `--predictions` as a path to `predictions.jsonl`. 
+> inferencer.py
