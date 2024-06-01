@@ -4,8 +4,6 @@ Addressing the pervasive issue of toxicity in online communication requires inno
 
 ![Deto25 drawio(1)](https://github.com/MaryNJ1995/Detoxification_PAN/assets/86873813/80c1fc1d-73b2-4545-a1a1-3610f15f8999)
 
-
-#the paper for this implementation can be found [here](https://aclanthology.org/2022.semeval-1.137/)
 This paper is under Review ...
 
 
