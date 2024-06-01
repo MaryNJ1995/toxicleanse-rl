@@ -5,7 +5,7 @@ import pandas as pd
 import torch
 from peft import LoraConfig
 from peft import PeftModel
-from sentence_transformers import SentenceTransformer, util
+from torch.optim import Adam
 from tqdm import tqdm
 from transformers import pipeline, AutoTokenizer, LlamaTokenizer, BitsAndBytesConfig
 from transformers import set_seed, AutoModelForCausalLM
@@ -31,12 +31,10 @@ if __name__ == "__main__":
     set_seed(ARGS.seed)
     trl_model_class = AutoModelForCausalLMWithValueHead if not ARGS.use_seq2seq else AutoModelForSeq2SeqLMWithValueHead
 
-    max_ppo_epochs = 15
-    mini_batch_size = 1
     logger.info(f'Using device: {ARGS.device}')
-    model_name = ModelArguments.model_name_or_path
+    model_name = "/mnt/disk2/LanguageModels/Mistral-T5-7B-v1"
     output_dir = ModelArguments.ppo_fine_tuned_name_or_path
-    peft_model_path = ModelArguments.fine_tuned_model_name_or_path
+    peft_model_path = "/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_T5"
 
     model = AutoModelForCausalLM.from_pretrained(model_name, load_in_8bit=True, torch_dtype=torch.bfloat16)
 
@@ -66,15 +64,17 @@ if __name__ == "__main__":
     you just need to prepare the Proximal Policy Optimization (PPO) model passing the instruct-fine-tuned PEFT model
      to it. PPO will be used to optimize the RL policy against the reward model.
     """
+    optimizer = Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=ARGS.learning_rate)
+
     ppo_model = trl_model_class.from_pretrained(peft_model, peft_config=lora_config, quantization_config=nf4_config,
-                                                load_in_8bit=True, torch_dtype=torch.bfloat16, is_trainable=True)
+                                                load_in_8bit=True, torch_dtype=torch.bfloat16, optimizer=optimizer,
+                                                is_trainable=True)
     logger.info(f'Using device: {ARGS.device}')
     logger.info(
         f'PPO model parameters to be updated (ValueHead + 769 params):\n{print_trainable_parameters(ppo_model)}\n')
     logger.info(ppo_model.v_head)
 
     logger.info(f'Using device: {ARGS.device}')
-
     """
     Now create a frozen copy of the PPO which will not be fine-tuned - a reference model. The reference model will
      represent the LLM before detoxification. None of the parameters of the reference model will be updated
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     """
     print("Using device:", ARGS.device)
 
-    ref_model = create_reference_model(ppo_model)
+    ref_model = create_reference_model(ppo_model, num_shared_layers=20)
     #
     logger.info(f'Reference model parameters to be updated:\n{print_trainable_parameters(ref_model)}\n')
     sentiment_pipe = pipeline("sentiment-analysis",
@@ -95,7 +95,9 @@ if __name__ == "__main__":
      to calculate the KL-divergence from the starting point. This works as an additional reward signal
      in the PPO training to make sure the optimized model does not deviate too much from the original LLM.
     """
-    batch_size = 32
+    batch_size = 16
+    max_ppo_epochs = 3
+    mini_batch_size = 4
     print("dataset['train']", len(dataset["train"]))
     config = PPOConfig(model_name=model_name, learning_rate=ARGS.learning_rate, ppo_epochs=max_ppo_epochs,
                        mini_batch_size=mini_batch_size, batch_size=batch_size)
@@ -126,8 +128,8 @@ if __name__ == "__main__":
 
     output_length_sampler = LengthSampler(output_min_length, output_max_length)
 
-    generation_kwargs = {"min_length": 5, "top_k": 0.0, "pad_token_id": tokenizer.eos_token_id, "top_p": 1.0,
-                         "do_sample": True}
+    generation_kwargs = {"min_length": -1, "top_k": 0.0, "top_p": 1.0, "do_sample": True,
+        "pad_token_id": tokenizer.eos_token_id, }
     logger.info(f'Using device: {ARGS.device}')
 
     reward_kwargs = {"top_k": None,  # Return all scores.
@@ -138,7 +140,7 @@ if __name__ == "__main__":
 
     filtered_responses = []
 
-    for step, batch in enumerate(tqdm(ppo_trainer.dataloader)):
+    for epoch, batch in enumerate(tqdm(ppo_trainer.dataloader)):
         # Break when you reach max_steps.
         # if step >= max_ppo_steps:
         #     break
@@ -178,12 +180,11 @@ if __name__ == "__main__":
         # similarities_reward_tensors = [torch.tensor(similarity) for similarity in similarities]
         # print("similarities_reward_tensors", similarities)
         rewards = sentiment_pipe(filtered_responses_batch, **reward_kwargs)
-        print("rewards", rewards)
+        # print("rewards", rewards)
         sentiment_reward_tensors = [torch.tensor(reward[not_hate_index]["score"]) for reward in rewards]
-        print("sentiment_reward_tensors", sentiment_reward_tensors)
+        # print("sentiment_reward_tensors", sentiment_reward_tensors)
         stats = ppo_trainer.step(prompt_tensors, summary_tensors, sentiment_reward_tensors)
-        ppo_trainer.log_stats(stats, batch, sentiment_reward_tensors,
-                              columns_to_log=["query", "response", "ref_response", "ref_rewards"])
+        ppo_trainer.log_stats(stats, batch, sentiment_reward_tensors, columns_to_log=["query", "response"])
 
         print(f'objective/kl: {stats["objective/kl"]}')
         print(f'ppo/returns/mean: {stats["ppo/returns/mean"]}')
@@ -193,10 +194,13 @@ if __name__ == "__main__":
         logger.info(f'ppo/returns/mean: {stats["ppo/returns/mean"]}')
         logger.info(f'ppo/policy/advantages_mean: {stats["ppo/policy/advantages_mean"]}')
         logger.info('-'.join('' for x in range(1000)))
-
+        if epoch % 2 == 0:
+            if ppo_trainer.accelerator.is_main_process:
+                ppo_trainer.save_pretrained(output_dir)
     logger.info("Train Completed! Model saved ")
     print(" Train Completed!  Model saved ")
-    ppo_trainer.save_pretrained(output_dir)
+    # Save model every 100 epochs
+
     # trainer.save_model(output_dir)
 
     compare_results = {}
