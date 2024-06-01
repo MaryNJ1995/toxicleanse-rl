@@ -38,7 +38,7 @@ class BaseConfig:
 
         self.parser.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
 
-        self.parser.add_argument("--per_device_train_batch_size", type=int, default=16)
+        self.parser.add_argument("--per_device_train_batch_size", type=int, default=32)
         self.parser.add_argument("--ppo_batch_size", type=int, default=4)
         self.parser.add_argument("--max_ppo_epochs", type=int, default=3)
 
@@ -46,7 +46,7 @@ class BaseConfig:
 
         self.parser.add_argument("--gradient_accumulation_steps", type=int, default=1)
 
-        self.parser.add_argument("--max_length", type=int, default=100)
+        self.parser.add_argument("--max_length", type=int, default=90)
 
         self.parser.add_argument("--lora_r", type=int, default=32)
 
@@ -87,6 +87,9 @@ class BaseConfig:
                                  default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/final_output.jsonl",
                                  help="Path where to write the evaluation results", )
 
+        self.parser.add_argument( "--out_dir",
+                                  default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_without",
+                                 help="Path where to write the evaluation results", )
         self.parser.add_argument("--reference",
                                  default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/Evaluation/reference.jsonl",
                                  # type=argparse.FileType("rb"), required=False,
@@ -111,7 +114,7 @@ class BaseConfig:
 
     def add_path(self) -> None:
         self.parser.add_argument("--raw_data_path", type=str, default=Path(__file__).parents[2].__str__() + "/data/Raw")
-        self.parser.add_argument("--xlm_model_path", type=str, default="/mnt/disk2/LanguageModels/deto/")
+        self.parser.add_argument("--xlm_model_path", type=str, default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/detox/toxicity_model_name/")
         self.parser.add_argument("--labse_model_path", type=str, default="/mnt/disk2/LanguageModels/labse/LaBSE/")
         self.parser.add_argument("--processed_data_path", type=str,
                                  default=Path(__file__).parents[2].__str__() + "/data/Processed/")
@@ -138,21 +141,20 @@ class ModelArguments:
     LLAMA2_13 = "/mnt/disk2/LanguageModels/llama-2-13b"
     LAMA3 = "/mnt/disk2/LanguageModels/LLama3"
     LAMA3_INS = "/mnt/disk2/LanguageModels/Llama3_8B_Instruct"
-    runner_model_name_or_path: Optional[str] = field(default=LAMA3)
-    runner_tokenizer_name_or_path: Optional[str] = field(default=LAMA3)
+    GPT2 = "/mnt/disk2/LanguageModels/gpt2_large"
+    runner_model_name_or_path: Optional[str] = field(default=ZEP)
+    runner_tokenizer_name_or_path: Optional[str] = field(default=ZEP)
     model_name_or_path: Optional[str] = field(default=MISTRALT5)
     tokenizer_name_or_path: Optional[str] = field(default=MISTRALT5)
     ppo_fine_tuned_name_or_path: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/PPO/")
     fine_tuned_model_name_or_path: Optional[str] = field(
-
-        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple")
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_without")
     ru_fine_tuned_model_name_or_path_final: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_final_ru")
     en_fine_tuned_model_name_or_path: Optional[str] = field(
-        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple")
-    en_fine_tuned_model_name_or_path2: Optional[str] = field(
-        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple2")
+        default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_without")
+
     zh_fine_tuned_model_name_or_path: Optional[str] = field(
         default="/mnt/disk2/maryam.najafi/Project_ParaDetox/Detox/assets/mistral_simple_zh")
     ru_fine_tuned_model_name_or_path: Optional[str] = field(
