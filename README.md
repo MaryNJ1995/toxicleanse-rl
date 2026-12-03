@@ -85,4 +85,4 @@ The shared-task data is not included; it is available from the PAN 2024 TextDeto
 
 ## License
 
-MIT. Team MarSan: [Maryam Najafi](https://marynj1995.github.io), [Ehsan Tavan](https://github.com/Ehsan-Tavan) and Simon Colreavy.
+MIT. Team MarSan: [Maryam Najafi](https://maryamnajafiai.github.io), [Ehsan Tavan](https://github.com/Ehsan-Tavan) and Simon Colreavy.

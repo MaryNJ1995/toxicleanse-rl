@@ -8,7 +8,7 @@ authors:
     given-names: Ehsan
   - family-names: Colreavy
     given-names: Simon
-repository-code: "https://github.com/MaryNJ1995/toxicleanse-rl"
+repository-code: "https://github.com/MaryamNajafiAI/toxicleanse-rl"
 license: MIT
 preferred-citation:
   type: conference-paper
