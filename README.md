@@ -33,7 +33,7 @@ flowchart LR
 A back-translation baseline (`detox/models/backtranslation_baseline.py`) is included for comparison.
 The paper reports results for English and Russian.
 
-<p align="center"><img src="https://github.com/MaryNJ1995/Detoxification_PAN/assets/86873813/80c1fc1d-73b2-4545-a1a1-3610f15f8999" alt="ToxiCleanse RL overview" width="80%"></p>
+<p align="center"><img src="docs/overview.png" alt="ToxiCleanse RL overview" width="80%"></p>
 
 ## Setup
 
