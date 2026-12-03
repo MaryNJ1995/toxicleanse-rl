@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "ToxiCleanse RL: text detoxification with PPO (PAN @ CLEF 2024)"
+authors:
+  - family-names: Najafi
+    given-names: Maryam
+  - family-names: Tavan
+    given-names: Ehsan
+  - family-names: Colreavy
+    given-names: Simon
+repository-code: "https://github.com/MaryNJ1995/toxicleanse-rl"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Marsan at PAN 2024 TextDetox: ToxiCleanse RL, Paving the Way for Toxicity-Free Online Discourse"
+  authors:
+    - family-names: Najafi
+      given-names: Maryam
+    - family-names: Tavan
+      given-names: Ehsan
+    - family-names: Colreavy
+      given-names: Simon
+  collection-title: "Working Notes of CLEF 2024 - Conference and Labs of the Evaluation Forum"
+  publisher:
+    name: "CEUR-WS.org"
+  volume: 3740
+  year: 2024
+  url: "https://ceur-ws.org/Vol-3740/paper-269.pdf"

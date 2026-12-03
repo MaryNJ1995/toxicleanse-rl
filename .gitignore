@@ -1,3 +1,5 @@
+
+# Project
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -164,3 +166,7 @@ cython_debug/
 /results
 /logs/detox2
 /.idea
+.idea/
+.DS_Store
+assets/
+data/
